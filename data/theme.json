@@ -1,5 +1,5 @@
 {
- "ts": "2026-11-30 15:54:21",
+ "ts": "2026-11-30 08:26:42",
  "themes": [
   {
    "key": "optics",
@@ -195,7 +195,7 @@
    "alert": false,
    "alert_why": "沿用上一交易日快照",
    "stale": true,
-   "stale_reason": "Remote end closed connection without response"
+   "stale_reason": "<urlopen error _ssl.c:993: The handshake operation timed out>"
   },
   {
    "key": "pcb",
