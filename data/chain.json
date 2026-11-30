@@ -1,0 +1,4518 @@
+{
+ "nodes": [
+  {
+   "id": "ai_srv",
+   "n": "AI 服务器",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 0,
+   "score": 21,
+   "tradable": true,
+   "who": [
+    "浪潮信息",
+    "工业富联",
+    "紫光股份",
+    "闻泰科技"
+   ],
+   "a": [
+    "浪潮信息",
+    "工业富联",
+    "紫光股份",
+    "闻泰科技"
+   ],
+   "note": "整机组装，份额分散、6 个月能扩，涨价传不到它身上",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 6,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    21
+   ],
+   "par": []
+  },
+  {
+   "id": "ai_chip",
+   "n": "AI 算力芯片（GPU/ASIC）",
+   "theme": "ai",
+   "theme_label": "AI 算力",
+   "tier": 1,
+   "score": 82,
+   "tradable": true,
+   "who": [
+    "英伟达（不可交易）",
+    "AMD（不可交易）",
+    "海光信息",
+    "寒武纪"
+   ],
+   "a": [
+    "海光信息",
+    "寒武纪"
+   ],
+   "note": "真正的紧是英伟达的产能与 CoWoS 配额；A 股买不到它，只能买国产替代和它的配套",
+   "est": 0,
+   "cr3": 0.9,
+   "cycle": 36,
+   "gap": 0.4,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    82
+   ],
+   "par": [
+    "ai_srv"
+   ]
+  },
+  {
+   "id": "cowos",
+   "n": "先进封装 CoWoS",
+   "theme": "ai",
+   "theme_label": "AI 算力",
+   "tier": 2,
+   "score": 72,
+   "tradable": false,
+   "who": [
+    "台积电（不可交易）",
+    "日月光（不可交易）",
+    "安靠（不可交易）"
+   ],
+   "a": [],
+   "note": "台积电一家占七成，扩产要 3 年，是英伟达交付量的真实天花板",
+   "est": 0,
+   "cr3": 0.7,
+   "cycle": 36,
+   "gap": 0.3,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    72
+   ],
+   "par": [
+    "ai_chip",
+    "hbm"
+   ]
+  },
+  {
+   "id": "pcb_srv",
+   "n": "服务器 PCB",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 1,
+   "score": 36,
+   "tradable": true,
+   "who": [
+    "沪电股份",
+    "深南电路",
+    "胜宏科技",
+    "鹏鼎控股",
+    "科翔股份"
+   ],
+   "a": [
+    "沪电股份",
+    "深南电路",
+    "胜宏科技",
+    "鹏鼎控股",
+    "科翔股份"
+   ],
+   "note": "AI 服务器层数从 10 层升到 16-24 层，单台价值量是传统的 3-8 倍",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 6,
+   "gap": 0.15,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    36
+   ],
+   "par": [
+    "ai_srv"
+   ]
+  },
+  {
+   "id": "ccl",
+   "n": "覆铜板",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 2,
+   "score": 37,
+   "tradable": true,
+   "who": [
+    "生益科技",
+    "南亚新材"
+   ],
+   "a": [
+    "生益科技",
+    "南亚新材"
+   ],
+   "note": "M6 以上高速料涨价 15%，订单排到 2027 年 1 月",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 6,
+   "gap": 0.15,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    37
+   ],
+   "par": [
+    "pcb_srv"
+   ]
+  },
+  {
+   "id": "eglass",
+   "n": "电子布（薄布）",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 3,
+   "score": 61,
+   "tradable": true,
+   "who": [
+    "宏和科技",
+    "中国巨石",
+    "国际复材",
+    "中材科技"
+   ],
+   "a": [
+    "宏和科技",
+    "中国巨石",
+    "国际复材",
+    "中材科技"
+   ],
+   "note": "1080 薄布一年 5.0 涨到 20.8 元/米；宏和毛利率 59%、净利 +334%；客户已付产能保证金锁 2-3 年",
+   "est": 0,
+   "cr3": 0.6,
+   "cycle": 18,
+   "gap": 0.25,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    61
+   ],
+   "par": [
+    "ccl"
+   ]
+  },
+  {
+   "id": "loom",
+   "n": "高端织机",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 4,
+   "score": 71,
+   "tradable": false,
+   "who": [
+    "丰田自动织机（日本，不可交易）"
+   ],
+   "a": [],
+   "note": "全球高端电子布喷气织机 90%+ 被丰田占据，1080 及以下超薄布市占近 95%，交期 18-24 个月——整条链最硬但买不到的一环",
+   "est": 0,
+   "cr3": 0.95,
+   "cycle": 24,
+   "gap": 0.5,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    71
+   ],
+   "par": [
+    "eglass"
+   ]
+  },
+  {
+   "id": "esilk",
+   "n": "电子纱 / 铂铑漏板",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 4,
+   "score": 58,
+   "tradable": true,
+   "who": [
+    "日东纺（日）",
+    "AGY（美）",
+    "中国巨石"
+   ],
+   "a": [
+    "中国巨石"
+   ],
+   "note": "高端超细纱长期依赖日东纺、AGY；产线用铂铑合金漏板，贵金属涨价直接推高投资额",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 18,
+   "gap": 0.2,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    58
+   ],
+   "par": [
+    "eglass"
+   ]
+  },
+  {
+   "id": "hvlp",
+   "n": "铜箔（HVLP）",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 3,
+   "score": 50,
+   "tradable": true,
+   "who": [
+    "铜冠铜箔"
+   ],
+   "a": [
+    "铜冠铜箔"
+   ],
+   "note": "高频高速板要用 HVLP 低轮廓铜箔，认证周期长",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 12,
+   "gap": 0.2,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    50
+   ],
+   "par": [
+    "ccl"
+   ]
+  },
+  {
+   "id": "drill",
+   "n": "PCB 钻针",
+   "theme": "pcb",
+   "theme_label": "PCB/覆铜板",
+   "tier": 3,
+   "score": 27,
+   "tradable": true,
+   "who": [
+    "鼎泰高科"
+   ],
+   "a": [
+    "鼎泰高科"
+   ],
+   "note": "微钻是耗材，层数越高用量越大",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 9,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    27
+   ],
+   "par": [
+    "pcb_srv"
+   ]
+  },
+  {
+   "id": "opt_mod",
+   "n": "光模块",
+   "theme": "optics",
+   "theme_label": "光模块/CPO",
+   "tier": 1,
+   "score": 23,
+   "tradable": true,
+   "who": [
+    "中际旭创",
+    "新易盛",
+    "天孚通信"
+   ],
+   "a": [
+    "中际旭创",
+    "新易盛",
+    "天孚通信"
+   ],
+   "note": "组装环节，1.6T 放量但份额分散、6 个月能扩，涨价能力最弱",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 6,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    23
+   ],
+   "par": [
+    "ai_srv"
+   ]
+  },
+  {
+   "id": "eml",
+   "n": "光芯片 EML/CW",
+   "theme": "optics",
+   "theme_label": "光模块/CPO",
+   "tier": 2,
+   "score": 72,
+   "tradable": true,
+   "who": [
+    "Lumentum（美，不可交易）",
+    "博通（不可交易）",
+    "源杰科技",
+    "长光华芯",
+    "仕佳光子",
+    "东山精密"
+   ],
+   "a": [
+    "源杰科技",
+    "仕佳光子",
+    "东山精密"
+   ],
+   "note": "Lumentum 一家占 50-60%，三家合计高端 70%+；自述新建产能从动工到有效供给要 3-5 年，产能排到 2029 初",
+   "est": 0,
+   "cr3": 0.7,
+   "cycle": 36,
+   "gap": 0.3,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    72
+   ],
+   "par": [
+    "opt_mod"
+   ]
+  },
+  {
+   "id": "inp",
+   "n": "磷化铟衬底",
+   "theme": "optics",
+   "theme_label": "光模块/CPO",
+   "tier": 3,
+   "score": 89,
+   "tradable": true,
+   "who": [
+    "住友（日，不可交易）",
+    "AXT/北京通美（不可交易）",
+    "JX（日，不可交易）",
+    "云南锗业"
+   ],
+   "a": [
+    "云南锗业"
+   ],
+   "note": "CR3 超 90%、中国厂商不足 5%；2026 需求 260-300 万片对有效产能 75 万片，缺口超 70%；2 寸 800 涨到 2500 美元、6 寸 1400 涨到 5000 美元；认证 18-24 个月",
+   "est": 0,
+   "cr3": 0.91,
+   "cycle": 24,
+   "gap": 0.7,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    89
+   ],
+   "par": [
+    "eml"
+   ]
+  },
+  {
+   "id": "indium",
+   "n": "高纯铟 7N",
+   "theme": "optics",
+   "theme_label": "光模块/CPO",
+   "tier": 4,
+   "score": 60,
+   "tradable": false,
+   "who": [
+    "株洲科能（未上市）",
+    "北京通美（AXT 子公司）"
+   ],
+   "a": [],
+   "note": "中国精铟产量占全球七成，7N 稳定量产仅少数几家；精铟 2960 涨到 5400 元/公斤，涨 80%；铟是铅锌伴生，供给弹性几乎为零",
+   "est": 0,
+   "cr3": 0.9,
+   "cycle": 6,
+   "gap": 0.3,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    60
+   ],
+   "par": [
+    "inp"
+   ]
+  },
+  {
+   "id": "fiber",
+   "n": "光纤光缆",
+   "theme": "optics",
+   "theme_label": "光模块/CPO",
+   "tier": 1,
+   "score": 28,
+   "tradable": true,
+   "who": [
+    "亨通光电",
+    "长飞光纤"
+   ],
+   "a": [
+    "亨通光电",
+    "长飞光纤"
+   ],
+   "note": "数据中心互联拉动，但产能充足、价格弹性小",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 9,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    28
+   ],
+   "par": [
+    "ai_srv"
+   ]
+  },
+  {
+   "id": "mem_mod",
+   "n": "存储模组",
+   "theme": "memory",
+   "theme_label": "存储",
+   "tier": 0,
+   "score": 34,
+   "tradable": true,
+   "who": [
+    "江波龙",
+    "佰维存储",
+    "德明利",
+    "兆易创新",
+    "北京君正",
+    "深科技"
+   ],
+   "a": [
+    "江波龙",
+    "佰维存储",
+    "德明利",
+    "兆易创新",
+    "北京君正",
+    "深科技"
+   ],
+   "note": "价格弹性最大但壁垒最低，赚的是库存差价",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 3,
+   "gap": 0.2,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    34
+   ],
+   "par": []
+  },
+  {
+   "id": "dram_w",
+   "n": "DRAM/NAND 晶圆",
+   "theme": "memory",
+   "theme_label": "存储",
+   "tier": 1,
+   "score": 80,
+   "tradable": false,
+   "who": [
+    "三星（不可交易）",
+    "SK 海力士（不可交易）",
+    "美光（不可交易）"
+   ],
+   "a": [],
+   "note": "三大厂占 91%+，产能排到 2028-2029，长协锁定 2027/2028 产能 50%+——A 股买不到，只能买影子",
+   "est": 0,
+   "cr3": 0.95,
+   "cycle": 36,
+   "gap": 0.25,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    80
+   ],
+   "par": [
+    "mem_mod",
+    "ai_srv"
+   ]
+  },
+  {
+   "id": "hbm",
+   "n": "HBM 堆叠 / TSV 设备",
+   "theme": "memory",
+   "theme_label": "存储",
+   "tier": 2,
+   "score": 68,
+   "tradable": true,
+   "who": [
+    "SK 海力士（不可交易）",
+    "华海清科",
+    "中微公司",
+    "赛腾股份"
+   ],
+   "a": [
+    "华海清科",
+    "中微公司"
+   ],
+   "note": "HBM 每比特消耗晶圆是标准 DRAM 的 3-4 倍，混合键合设备交期长",
+   "est": 0,
+   "cr3": 0.6,
+   "cycle": 24,
+   "gap": 0.3,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    68
+   ],
+   "par": [
+    "dram_w"
+   ]
+  },
+  {
+   "id": "dram_if",
+   "n": "DRAM 接口芯片",
+   "theme": "memory",
+   "theme_label": "存储",
+   "tier": 1,
+   "score": 34,
+   "tradable": true,
+   "who": [
+    "澜起科技",
+    "Rambus（不可交易）",
+    "瑞萨（不可交易）"
+   ],
+   "a": [
+    "澜起科技"
+   ],
+   "note": "DDR5 接口芯片全球仅三家，格局好但需求跟着服务器走",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 12,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    34
+   ],
+   "par": [
+    "mem_mod"
+   ]
+  },
+  {
+   "id": "wafer",
+   "n": "晶圆制造",
+   "theme": "semi_eq",
+   "theme_label": "半导体设备",
+   "tier": 0,
+   "score": 48,
+   "tradable": true,
+   "who": [
+    "中芯国际",
+    "华虹宏力"
+   ],
+   "a": [
+    "中芯国际",
+    "华虹宏力"
+   ],
+   "note": "扩产受设备交期约束",
+   "est": 0,
+   "cr3": 0.6,
+   "cycle": 24,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    48
+   ],
+   "par": []
+  },
+  {
+   "id": "semi_eq",
+   "n": "半导体设备",
+   "theme": "semi_eq",
+   "theme_label": "半导体设备",
+   "tier": 1,
+   "score": 52,
+   "tradable": true,
+   "who": [
+    "北方华创",
+    "中微公司",
+    "拓荆科技",
+    "盛美上海",
+    "华海清科",
+    "中科飞测",
+    "长川科技"
+   ],
+   "a": [
+    "北方华创",
+    "中微公司",
+    "拓荆科技",
+    "盛美上海",
+    "华海清科",
+    "中科飞测",
+    "长川科技"
+   ],
+   "note": "卖铲子环节，国产替代率仍低，11 月招标密集但单笔金额小",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 12,
+   "gap": 0.2,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    52
+   ],
+   "par": [
+    "wafer"
+   ]
+  },
+  {
+   "id": "parts",
+   "n": "精密零部件",
+   "theme": "semi_eq",
+   "theme_label": "半导体设备",
+   "tier": 2,
+   "score": 39,
+   "tradable": true,
+   "who": [
+    "富创精密",
+    "新莱应材",
+    "正帆科技"
+   ],
+   "a": [
+    "富创精密",
+    "新莱应材"
+   ],
+   "note": "设备扩产先拉动零部件，认证周期长",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 18,
+   "gap": 0.25,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    39
+   ],
+   "par": [
+    "semi_eq"
+   ]
+  },
+  {
+   "id": "valve",
+   "n": "真空阀 / 泵",
+   "theme": "semi_eq",
+   "theme_label": "半导体设备",
+   "tier": 3,
+   "score": 40,
+   "tradable": true,
+   "who": [
+    "爱德华（英）",
+    "VAT（瑞士）"
+   ],
+   "a": [
+    "新莱应材"
+   ],
+   "note": "高端真空阀仍被海外把持",
+   "est": 0,
+   "cr3": 0.65,
+   "cycle": 12,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    40
+   ],
+   "par": [
+    "parts"
+   ]
+  },
+  {
+   "id": "pkg",
+   "n": "封测",
+   "theme": "semi_eq",
+   "theme_label": "半导体设备",
+   "tier": 1,
+   "score": 29,
+   "tradable": true,
+   "who": [
+    "长电科技",
+    "通富微电",
+    "华天科技"
+   ],
+   "a": [
+    "长电科技",
+    "通富微电",
+    "华天科技"
+   ],
+   "note": "产能充足，先进封装才是增量",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 12,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    29
+   ],
+   "par": [
+    "wafer"
+   ]
+  },
+  {
+   "id": "csmc",
+   "n": "化合物半导体",
+   "theme": "semi_eq",
+   "theme_label": "半导体设备",
+   "tier": 1,
+   "score": 43,
+   "tradable": true,
+   "who": [
+    "三安光电"
+   ],
+   "a": [
+    "三安光电"
+   ],
+   "note": "LED 转型化合物半导体，与光芯片同源",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 24,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    43
+   ],
+   "par": [
+    "eml"
+   ]
+  },
+  {
+   "id": "liquid",
+   "n": "液冷系统",
+   "theme": "liquid",
+   "theme_label": "液冷",
+   "tier": 1,
+   "score": 27,
+   "tradable": true,
+   "who": [
+    "英维克",
+    "高澜股份"
+   ],
+   "a": [
+    "英维克",
+    "高澜股份"
+   ],
+   "note": "系统集成，竞争格局未定",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 9,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    27
+   ],
+   "par": [
+    "ai_srv"
+   ]
+  },
+  {
+   "id": "coldplate",
+   "n": "冷板 / 快接头",
+   "theme": "liquid",
+   "theme_label": "液冷",
+   "tier": 2,
+   "score": 30,
+   "tradable": true,
+   "who": [
+    "飞荣达",
+    "中航光电",
+    "三花智控"
+   ],
+   "a": [
+    "三花智控"
+   ],
+   "note": "快接头仍有漏液风险，认证周期长",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 12,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    30
+   ],
+   "par": [
+    "liquid"
+   ]
+  },
+  {
+   "id": "cdu",
+   "n": "CDU / 泵",
+   "theme": "liquid",
+   "theme_label": "液冷",
+   "tier": 3,
+   "score": 41,
+   "tradable": true,
+   "who": [
+    "格兰富（丹麦）",
+    "欧陆通"
+   ],
+   "a": [
+    "欧陆通"
+   ],
+   "note": "高端泵与 CDU 仍依赖进口",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 18,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    41
+   ],
+   "par": [
+    "coldplate"
+   ]
+  },
+  {
+   "id": "robot_bot",
+   "n": "人形机器人整机",
+   "theme": "robot",
+   "theme_label": "机器人",
+   "tier": 0,
+   "score": 27,
+   "tradable": false,
+   "who": [
+    "宇树（未上市）",
+    "优必选（港股）",
+    "智元（未上市）"
+   ],
+   "a": [],
+   "note": "整机价格战，优必选 U1 打到 11.98 万、宇树 2.99 万，毛利率被压",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 9,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    27
+   ],
+   "par": []
+  },
+  {
+   "id": "screw",
+   "n": "行星滚柱丝杠",
+   "theme": "robot",
+   "theme_label": "机器人",
+   "tier": 1,
+   "score": 44,
+   "tradable": true,
+   "who": [
+    "五洲新春",
+    "贝斯特",
+    "恒立液压",
+    "双林股份"
+   ],
+   "a": [
+    "五洲新春",
+    "贝斯特",
+    "恒立液压",
+    "双林股份"
+   ],
+   "note": "单台 Optimus 用 14 根、Gen3 灵巧手后可能 30+ 根；国产良率 60-70% 对海外 85%，跨不过 80% 产能就是库存；五洲规划 210 万套实际周产 500 套，贝斯特半年丝杠营收仅 22.3 万",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 18,
+   "gap": 0.3,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    44
+   ],
+   "par": [
+    "robot_bot"
+   ]
+  },
+  {
+   "id": "harmo",
+   "n": "谐波减速器",
+   "theme": "robot",
+   "theme_label": "机器人",
+   "tier": 1,
+   "score": 20,
+   "tradable": true,
+   "who": [
+    "哈默纳科（日）",
+    "绿的谐波",
+    "双环传动",
+    "中大力德"
+   ],
+   "a": [
+    "绿的谐波",
+    "双环传动",
+    "中大力德"
+   ],
+   "note": "哈默纳科全球 80%、绿的国内人形 60-80%——集中度看着最高，但全球产能 450-500 万台对需求 240 万台、利用率仅五成，已过剩；绿的均价年降 14.6%、毛利率 41→36→32.71%",
+   "est": 0,
+   "cr3": 0.8,
+   "cycle": 12,
+   "gap": -0.5,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    20
+   ],
+   "par": [
+    "robot_bot"
+   ]
+  },
+  {
+   "id": "actuator",
+   "n": "机电执行器",
+   "theme": "robot",
+   "theme_label": "机器人",
+   "tier": 1,
+   "score": 34,
+   "tradable": true,
+   "who": [
+    "三花智控",
+    "拓普集团"
+   ],
+   "a": [
+    "三花智控"
+   ],
+   "note": "总成环节，绑定特斯拉 T 链",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 12,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    34
+   ],
+   "par": [
+    "robot_bot"
+   ]
+  },
+  {
+   "id": "motor",
+   "n": "无框力矩电机 / 空心杯",
+   "theme": "robot",
+   "theme_label": "机器人",
+   "tier": 2,
+   "score": 29,
+   "tradable": true,
+   "who": [
+    "汇川技术",
+    "鸣志电器",
+    "雷赛智能"
+   ],
+   "a": [
+    "汇川技术",
+    "鸣志电器",
+    "雷赛智能"
+   ],
+   "note": "空心杯电机国产化率不足 20%，鸣志、鼎智在追 Faulhaber/Maxon",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 12,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    29
+   ],
+   "par": [
+    "actuator"
+   ]
+  },
+  {
+   "id": "force6",
+   "n": "六维力传感器",
+   "theme": "robot",
+   "theme_label": "机器人",
+   "tier": 2,
+   "score": 39,
+   "tradable": true,
+   "who": [
+    "柯力传感",
+    "宇立仪器",
+    "ATI（美）"
+   ],
+   "a": [
+    "柯力传感"
+   ],
+   "note": "精度 ±2% 对海外 ±0.5%，ATI/Kistler 仍主导",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 18,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    39
+   ],
+   "par": [
+    "robot_bot"
+   ]
+  },
+  {
+   "id": "ev",
+   "n": "整车",
+   "theme": "lithium",
+   "theme_label": "锂电",
+   "tier": 0,
+   "score": 30,
+   "tradable": true,
+   "who": [
+    "比亚迪",
+    "长城汽车",
+    "上汽集团",
+    "长安汽车",
+    "赛力斯"
+   ],
+   "a": [
+    "比亚迪",
+    "长城汽车",
+    "上汽集团",
+    "长安汽车",
+    "赛力斯"
+   ],
+   "note": "价格战，整车毛利率被压",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 12,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    30
+   ],
+   "par": []
+  },
+  {
+   "id": "cell",
+   "n": "动力电池",
+   "theme": "lithium",
+   "theme_label": "锂电",
+   "tier": 1,
+   "score": 12,
+   "tradable": true,
+   "who": [
+    "宁德时代",
+    "亿纬锂能",
+    "国轩高科"
+   ],
+   "a": [
+    "宁德时代"
+   ],
+   "note": "电芯产能过剩，2026 年仍在去库存",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 12,
+   "gap": -0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    12
+   ],
+   "par": [
+    "ev",
+    "storage_sys"
+   ]
+  },
+  {
+   "id": "cathode",
+   "n": "正极材料",
+   "theme": "lithium",
+   "theme_label": "锂电",
+   "tier": 2,
+   "score": 3,
+   "tradable": true,
+   "who": [
+    "当升科技",
+    "容百科技"
+   ],
+   "a": [
+    "当升科技",
+    "容百科技"
+   ],
+   "note": "加工费模式，赚加工费不赚价差",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 9,
+   "gap": -0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    3
+   ],
+   "par": [
+    "cell"
+   ]
+  },
+  {
+   "id": "electro",
+   "n": "电解液 / 六氟",
+   "theme": "lithium",
+   "theme_label": "锂电",
+   "tier": 2,
+   "score": 37,
+   "tradable": true,
+   "who": [
+    "天赐材料",
+    "多氟多"
+   ],
+   "a": [
+    "天赐材料"
+   ],
+   "note": "六氟 2020-09 从 7 万启动、2022-02 见顶 58 万，是上轮最早反应的环节（产能周期最长）",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 18,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    37
+   ],
+   "par": [
+    "cell"
+   ]
+  },
+  {
+   "id": "sep",
+   "n": "隔膜",
+   "theme": "lithium",
+   "theme_label": "锂电",
+   "tier": 2,
+   "score": 38,
+   "tradable": true,
+   "who": [
+    "恩捷股份"
+   ],
+   "a": [
+    "恩捷股份"
+   ],
+   "note": "格局最稳的一环，但产能利用率下行",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 18,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    38
+   ],
+   "par": [
+    "cell"
+   ]
+  },
+  {
+   "id": "li_salt",
+   "n": "锂盐 / 锂矿",
+   "theme": "lithium",
+   "theme_label": "锂电",
+   "tier": 3,
+   "score": 17,
+   "tradable": true,
+   "who": [
+    "赣锋锂业",
+    "天齐锂业",
+    "中矿资源"
+   ],
+   "a": [
+    "赣锋锂业",
+    "天齐锂业"
+   ],
+   "note": "矿山建设 3-5 年，但当前全球过剩，2025 年锂价跌穿 6 万、击穿云母成本线",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 36,
+   "gap": -0.4,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    17
+   ],
+   "par": [
+    "cathode",
+    "electro"
+   ]
+  },
+  {
+   "id": "mod",
+   "n": "组件",
+   "theme": "pv",
+   "theme_label": "光伏",
+   "tier": 0,
+   "score": 6,
+   "tradable": true,
+   "who": [
+    "隆基绿能",
+    "晶澳科技",
+    "天合光能",
+    "协鑫集成"
+   ],
+   "a": [
+    "隆基绿能",
+    "晶澳科技",
+    "天合光能",
+    "协鑫集成"
+   ],
+   "note": "产能严重过剩，组件价格战",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 12,
+   "gap": -0.4,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    6
+   ],
+   "par": []
+  },
+  {
+   "id": "cellpv",
+   "n": "硅片 / 电池片",
+   "theme": "pv",
+   "theme_label": "光伏",
+   "tier": 1,
+   "score": 10,
+   "tradable": true,
+   "who": [
+    "TCL 中环",
+    "爱旭股份",
+    "通威股份"
+   ],
+   "a": [
+    "TCL中环",
+    "爱旭股份",
+    "通威股份"
+   ],
+   "note": "同样过剩",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 12,
+   "gap": -0.4,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    10
+   ],
+   "par": [
+    "mod"
+   ]
+  },
+  {
+   "id": "poly",
+   "n": "硅料",
+   "theme": "pv",
+   "theme_label": "光伏",
+   "tier": 2,
+   "score": 18,
+   "tradable": true,
+   "who": [
+    "通威股份",
+    "大全能源"
+   ],
+   "a": [
+    "通威股份",
+    "大全能源"
+   ],
+   "note": "2022 年 30 万/吨跌到 2026 年 4 万以下，全行业亏损",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 18,
+   "gap": -0.3,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    18
+   ],
+   "par": [
+    "cellpv"
+   ]
+  },
+  {
+   "id": "inv",
+   "n": "逆变器",
+   "theme": "pv",
+   "theme_label": "光伏",
+   "tier": 0,
+   "score": 26,
+   "tradable": true,
+   "who": [
+    "阳光电源"
+   ],
+   "a": [
+    "阳光电源"
+   ],
+   "note": "出海决定弹性，海外毛利率高于国内",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 9,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    26
+   ],
+   "par": []
+  },
+  {
+   "id": "storage_sys",
+   "n": "储能系统 / PCS",
+   "theme": "storage",
+   "theme_label": "储能",
+   "tier": 0,
+   "score": 29,
+   "tradable": true,
+   "who": [
+    "阳光电源",
+    "科华数据"
+   ],
+   "a": [
+    "阳光电源"
+   ],
+   "note": "集成商，海外订单是变量",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 12,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    29
+   ],
+   "par": []
+  },
+  {
+   "id": "storage_cell",
+   "n": "储能电芯",
+   "theme": "storage",
+   "theme_label": "储能",
+   "tier": 1,
+   "score": 8,
+   "tradable": true,
+   "who": [
+    "宁德时代",
+    "亿纬锂能",
+    "鹏辉能源"
+   ],
+   "a": [
+    "宁德时代"
+   ],
+   "note": "电芯产能过剩，价格战",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 12,
+   "gap": -0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    8
+   ],
+   "par": [
+    "storage_sys"
+   ]
+  },
+  {
+   "id": "grid_eq",
+   "n": "变压器 / 开关",
+   "theme": "grid",
+   "theme_label": "电网",
+   "tier": 0,
+   "score": 30,
+   "tradable": true,
+   "who": [
+    "特变电工",
+    "思源电气",
+    "许继电气"
+   ],
+   "a": [
+    "特变电工",
+    "思源电气"
+   ],
+   "note": "国网招标决定节奏，出海是增量",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 12,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    30
+   ],
+   "par": []
+  },
+  {
+   "id": "si_steel",
+   "n": "取向硅钢",
+   "theme": "grid",
+   "theme_label": "电网",
+   "tier": 1,
+   "score": 40,
+   "tradable": true,
+   "who": [
+    "宝钢股份",
+    "首钢股份"
+   ],
+   "a": [
+    "宝钢股份"
+   ],
+   "note": "变压器核心材料，扩产周期长",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 18,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    40
+   ],
+   "par": [
+    "grid_eq"
+   ]
+  },
+  {
+   "id": "magnet",
+   "n": "磁材",
+   "theme": "rare",
+   "theme_label": "稀土",
+   "tier": 1,
+   "score": 38,
+   "tradable": true,
+   "who": [
+    "金力永磁",
+    "正海磁材"
+   ],
+   "a": [
+    "金力永磁",
+    "正海磁材"
+   ],
+   "note": "磁材加工，赚加工费；上游是镨钕氧化物，下游是电机",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 9,
+   "gap": 0.05,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    38
+   ],
+   "par": [
+    "motor",
+    "ev"
+   ]
+  },
+  {
+   "id": "re_sep",
+   "n": "稀土分离 / 氧化物",
+   "theme": "rare",
+   "theme_label": "稀土",
+   "tier": 2,
+   "score": 62,
+   "tradable": true,
+   "who": [
+    "北方稀土",
+    "中国稀土"
+   ],
+   "a": [
+    "北方稀土",
+    "中国稀土"
+   ],
+   "note": "配额制，分离产能受指标约束",
+   "est": 0,
+   "cr3": 0.7,
+   "cycle": 18,
+   "gap": 0.15,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    62
+   ],
+   "par": [
+    "magnet"
+   ]
+  },
+  {
+   "id": "re_mine",
+   "n": "稀土矿",
+   "theme": "rare",
+   "theme_label": "稀土",
+   "tier": 3,
+   "score": 72,
+   "tradable": true,
+   "who": [
+    "北方稀土（白云鄂博）",
+    "中国稀土（离子型）"
+   ],
+   "a": [
+    "北方稀土",
+    "中国稀土"
+   ],
+   "note": "矿端集中度最高，但配额决定产量而非价格",
+   "est": 0,
+   "cr3": 0.85,
+   "cycle": 36,
+   "gap": 0.1,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    72
+   ],
+   "par": [
+    "re_sep"
+   ]
+  },
+  {
+   "id": "def_air",
+   "n": "军机 / 航发主机",
+   "theme": "defense",
+   "theme_label": "军工",
+   "tier": 0,
+   "score": 47,
+   "tradable": true,
+   "who": [
+    "中航沈飞",
+    "航发动力"
+   ],
+   "a": [
+    "中航沈飞",
+    "航发动力"
+   ],
+   "note": "订单制，看十五五规划",
+   "est": 0,
+   "cr3": 0.6,
+   "cycle": 24,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    47
+   ],
+   "par": []
+  },
+  {
+   "id": "def_elec",
+   "n": "军工电子 / 连接器",
+   "theme": "defense",
+   "theme_label": "军工",
+   "tier": 1,
+   "score": 31,
+   "tradable": true,
+   "who": [
+    "中航光电",
+    "航天电器",
+    "振华科技"
+   ],
+   "a": [
+    "中航光电",
+    "航天电器"
+   ],
+   "note": "上游元器件先受益于订单恢复",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 12,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    31
+   ],
+   "par": [
+    "def_air"
+   ]
+  },
+  {
+   "id": "nuc_op",
+   "n": "核电运营",
+   "theme": "nuclear",
+   "theme_label": "核电",
+   "tier": 0,
+   "score": 56,
+   "tradable": true,
+   "who": [
+    "中国核电",
+    "中国广核"
+   ],
+   "a": [
+    "中国核电",
+    "中国广核"
+   ],
+   "note": "双寡头，看核准机组数",
+   "est": 0,
+   "cr3": 0.9,
+   "cycle": 60,
+   "gap": 0.0,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    56
+   ],
+   "par": []
+  },
+  {
+   "id": "nuc_eq",
+   "n": "核岛设备",
+   "theme": "nuclear",
+   "theme_label": "核电",
+   "tier": 1,
+   "score": 45,
+   "tradable": true,
+   "who": [
+    "东方电气",
+    "上海电气",
+    "江苏神通"
+   ],
+   "a": [
+    "东方电气",
+    "江苏神通"
+   ],
+   "note": "核级阀门与主泵认证周期极长",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 36,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    45
+   ],
+   "par": [
+    "nuc_op"
+   ]
+  },
+  {
+   "id": "evtol",
+   "n": "eVTOL 整机",
+   "theme": "lowalt",
+   "theme_label": "低空",
+   "tier": 0,
+   "score": 34,
+   "tradable": true,
+   "who": [
+    "万丰奥威",
+    "亿航（美股）"
+   ],
+   "a": [
+    "万丰奥威"
+   ],
+   "note": "适航取证是唯一门槛",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 18,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    34
+   ],
+   "par": []
+  },
+  {
+   "id": "avmotor",
+   "n": "航空电机 / 电控",
+   "theme": "lowalt",
+   "theme_label": "低空",
+   "tier": 1,
+   "score": 35,
+   "tradable": true,
+   "who": [
+    "宗申动力",
+    "卧龙电驱"
+   ],
+   "a": [
+    "卧龙电驱"
+   ],
+   "note": "高功重比电机仍依赖进口",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 18,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    35
+   ],
+   "par": [
+    "evtol"
+   ]
+  },
+  {
+   "id": "ss_cell",
+   "n": "固态电芯",
+   "theme": "solid",
+   "theme_label": "固态电池",
+   "tier": 0,
+   "score": 42,
+   "tradable": true,
+   "who": [
+    "宁德时代",
+    "国轩高科",
+    "孚能科技"
+   ],
+   "a": [
+    "宁德时代"
+   ],
+   "note": "全固态仍在工程化，中试线为主；规划 450GWh 对实际 25GWh",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 24,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    42
+   ],
+   "par": []
+  },
+  {
+   "id": "sulfide",
+   "n": "硫化锂 / 电解质",
+   "theme": "solid",
+   "theme_label": "固态电池",
+   "tier": 1,
+   "score": 58,
+   "tradable": true,
+   "who": [
+    "赣锋锂业",
+    "厦钨新能",
+    "当升科技"
+   ],
+   "a": [
+    "赣锋锂业",
+    "当升科技"
+   ],
+   "note": "硫化锂 200 万元/吨，对应电芯成本 2.2 元/Wh 是液态的 7 倍；降到 50 万以下才可能商业化",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 24,
+   "gap": 0.3,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    58
+   ],
+   "par": [
+    "ss_cell"
+   ]
+  },
+  {
+   "id": "biotech",
+   "n": "创新药",
+   "theme": "innov",
+   "theme_label": "创新药",
+   "tier": 0,
+   "score": 34,
+   "tradable": true,
+   "who": [
+    "恒瑞医药",
+    "信达生物",
+    "三生制药"
+   ],
+   "a": [
+    "恒瑞医药"
+   ],
+   "note": "临床周期 5-10 年，BD 是现金流来源",
+   "est": 0,
+   "cr3": 0.2,
+   "cycle": 60,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    34
+   ],
+   "par": []
+  },
+  {
+   "id": "cxo",
+   "n": "CXO",
+   "theme": "innov",
+   "theme_label": "创新药",
+   "tier": 1,
+   "score": 3,
+   "tradable": true,
+   "who": [
+    "药明康德",
+    "凯莱英",
+    "泰格医药"
+   ],
+   "a": [
+    "药明康德",
+    "凯莱英",
+    "泰格医药"
+   ],
+   "note": "产能充足，看订单恢复",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 12,
+   "gap": -0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    3
+   ],
+   "par": [
+    "biotech"
+   ]
+  },
+  {
+   "id": "meddev",
+   "n": "医疗器械",
+   "theme": "innov",
+   "theme_label": "创新药",
+   "tier": 0,
+   "score": 36,
+   "tradable": true,
+   "who": [
+    "迈瑞医疗"
+   ],
+   "a": [
+    "迈瑞医疗"
+   ],
+   "note": "集采压制价格，看海外占比",
+   "est": 0,
+   "cr3": 0.25,
+   "cycle": 24,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    36
+   ],
+   "par": []
+  },
+  {
+   "id": "eyesvc",
+   "n": "眼科服务",
+   "theme": "innov",
+   "theme_label": "创新药",
+   "tier": 0,
+   "score": 38,
+   "tradable": false,
+   "who": [
+    "爱尔眼科"
+   ],
+   "a": [],
+   "note": "服务型，扩张靠开店不靠产能",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 24,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    38
+   ],
+   "par": []
+  },
+  {
+   "id": "ce_asm",
+   "n": "消费电子组装",
+   "theme": "ce",
+   "theme_label": "消费电子",
+   "tier": 0,
+   "score": 24,
+   "tradable": true,
+   "who": [
+    "立讯精密",
+    "歌尔股份",
+    "蓝思科技",
+    "闻泰科技"
+   ],
+   "a": [
+    "立讯精密",
+    "歌尔股份",
+    "蓝思科技",
+    "闻泰科技"
+   ],
+   "note": "组装环节，毛利薄，靠份额和良率",
+   "est": 0,
+   "cr3": 0.45,
+   "cycle": 6,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    24
+   ],
+   "par": []
+  },
+  {
+   "id": "lens",
+   "n": "光学镜头",
+   "theme": "ce",
+   "theme_label": "消费电子",
+   "tier": 1,
+   "score": 36,
+   "tradable": false,
+   "who": [
+    "舜宇光学（港股）",
+    "大立光（台股）",
+    "玉晶光（台股）"
+   ],
+   "a": [],
+   "note": "高端镜头仍是台厂主导，A 股缺纯标的",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 12,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    36
+   ],
+   "par": [
+    "ce_asm",
+    "sec_cam"
+   ]
+  },
+  {
+   "id": "cis",
+   "n": "CMOS 图像传感器",
+   "theme": "ce",
+   "theme_label": "消费电子",
+   "tier": 2,
+   "score": 48,
+   "tradable": true,
+   "who": [
+    "索尼（不可交易）",
+    "三星（不可交易）",
+    "韦尔股份"
+   ],
+   "a": [
+    "韦尔股份"
+   ],
+   "note": "索尼三星占大头，韦尔是国产替代主力",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 24,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    48
+   ],
+   "par": [
+    "lens"
+   ]
+  },
+  {
+   "id": "sec_cam",
+   "n": "安防设备",
+   "theme": "ce",
+   "theme_label": "消费电子",
+   "tier": 0,
+   "score": 28,
+   "tradable": true,
+   "who": [
+    "海康威视",
+    "大华股份"
+   ],
+   "a": [
+    "海康威视",
+    "大华股份"
+   ],
+   "note": "国内存量、海外增量，芯片是成本项",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 9,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    28
+   ],
+   "par": []
+  },
+  {
+   "id": "panel",
+   "n": "面板",
+   "theme": "panel",
+   "theme_label": "面板",
+   "tier": 0,
+   "score": 46,
+   "tradable": true,
+   "who": [
+    "京东方 A",
+    "TCL 科技",
+    "惠科（未上市）"
+   ],
+   "a": [
+    "京东方A",
+    "TCL科技"
+   ],
+   "note": "格局改善但价格随供需摆动",
+   "est": 0,
+   "cr3": 0.55,
+   "cycle": 24,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    46
+   ],
+   "par": []
+  },
+  {
+   "id": "glass_sub",
+   "n": "玻璃基板",
+   "theme": "panel",
+   "theme_label": "面板",
+   "tier": 1,
+   "score": 62,
+   "tradable": false,
+   "who": [
+    "康宁（美）",
+    "旭硝子（日）",
+    "电气硝子（日）"
+   ],
+   "a": [],
+   "note": "CR3 九成，扩产 3 年，A 股买不到",
+   "est": 0,
+   "cr3": 0.9,
+   "cycle": 36,
+   "gap": 0.2,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    62
+   ],
+   "par": [
+    "panel"
+   ]
+  },
+  {
+   "id": "appliance",
+   "n": "家电整机",
+   "theme": "appliance",
+   "theme_label": "家电",
+   "tier": 0,
+   "score": 33,
+   "tradable": true,
+   "who": [
+    "美的集团",
+    "格力电器",
+    "海尔智家",
+    "苏泊尔"
+   ],
+   "a": [
+    "美的集团",
+    "格力电器",
+    "海尔智家",
+    "苏泊尔"
+   ],
+   "note": "格局稳定，需求看以旧换新与出海",
+   "est": 0,
+   "cr3": 0.65,
+   "cycle": 9,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    33
+   ],
+   "par": []
+  },
+  {
+   "id": "compressor",
+   "n": "压缩机",
+   "theme": "appliance",
+   "theme_label": "家电",
+   "tier": 1,
+   "score": 40,
+   "tradable": true,
+   "who": [
+    "美芝（美的系）",
+    "凌达（格力系）",
+    "海立股份"
+   ],
+   "a": [
+    "海立股份"
+   ],
+   "note": "自供为主，外售份额小",
+   "est": 0,
+   "cr3": 0.7,
+   "cycle": 12,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    40
+   ],
+   "par": [
+    "appliance"
+   ]
+  },
+  {
+   "id": "mcu",
+   "n": "家电 MCU",
+   "theme": "appliance",
+   "theme_label": "家电",
+   "tier": 2,
+   "score": 40,
+   "tradable": true,
+   "who": [
+    "中颖电子",
+    "兆易创新",
+    "士兰微"
+   ],
+   "a": [
+    "兆易创新"
+   ],
+   "note": "国产替代中，制程要求不高",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 18,
+   "gap": 0.15,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    40
+   ],
+   "par": [
+    "compressor",
+    "appliance"
+   ]
+  },
+  {
+   "id": "liquor",
+   "n": "白酒",
+   "theme": "liquor",
+   "theme_label": "白酒",
+   "tier": 0,
+   "score": 38,
+   "tradable": true,
+   "who": [
+    "贵州茅台",
+    "五粮液",
+    "泸州老窖",
+    "山西汾酒",
+    "洋河股份"
+   ],
+   "a": [
+    "贵州茅台",
+    "五粮液",
+    "泸州老窖",
+    "山西汾酒",
+    "洋河股份"
+   ],
+   "note": "基酒要存 5 年，产能天生刚性——这是消费里少有的真瓶颈，但品牌份额分散",
+   "est": 0,
+   "cr3": 0.35,
+   "cycle": 60,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    38
+   ],
+   "par": []
+  },
+  {
+   "id": "package",
+   "n": "包材",
+   "theme": "liquor",
+   "theme_label": "白酒",
+   "tier": 1,
+   "score": 19,
+   "tradable": true,
+   "who": [
+    "裕同科技",
+    "奥瑞金"
+   ],
+   "a": [
+    "裕同科技"
+   ],
+   "note": "极度分散，没有议价权",
+   "est": 0,
+   "cr3": 0.15,
+   "cycle": 12,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    19
+   ],
+   "par": [
+    "liquor"
+   ]
+  },
+  {
+   "id": "food",
+   "n": "食品",
+   "theme": "food",
+   "theme_label": "食品",
+   "tier": 0,
+   "score": 23,
+   "tradable": true,
+   "who": [
+    "伊利股份",
+    "海天味业",
+    "双汇发展"
+   ],
+   "a": [
+    "伊利股份",
+    "海天味业",
+    "双汇发展"
+   ],
+   "note": "成本看原奶/大豆/猪价，自身无上游瓶颈",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 12,
+   "gap": 0.0,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    23
+   ],
+   "par": []
+  },
+  {
+   "id": "raw_agri",
+   "n": "原奶 / 大豆 / 生猪",
+   "theme": "food",
+   "theme_label": "食品",
+   "tier": 1,
+   "score": 32,
+   "tradable": false,
+   "who": [
+    "现代牧业（港股）",
+    "四大粮商（不可交易）"
+   ],
+   "a": [],
+   "note": "大宗品，看周期不看集中度",
+   "est": 0,
+   "cr3": 0.15,
+   "cycle": 24,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    32
+   ],
+   "par": [
+    "food"
+   ]
+  },
+  {
+   "id": "machine",
+   "n": "工程机械",
+   "theme": "machine",
+   "theme_label": "工程机械",
+   "tier": 0,
+   "score": 28,
+   "tradable": true,
+   "who": [
+    "三一重工",
+    "中联重科"
+   ],
+   "a": [
+    "三一重工",
+    "中联重科"
+   ],
+   "note": "周期品，看开工量与更新需求",
+   "est": 0,
+   "cr3": 0.5,
+   "cycle": 9,
+   "gap": 0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    28
+   ],
+   "par": []
+  },
+  {
+   "id": "hyd",
+   "n": "液压件",
+   "theme": "machine",
+   "theme_label": "工程机械",
+   "tier": 1,
+   "score": 29,
+   "tradable": true,
+   "who": [
+    "恒立液压"
+   ],
+   "a": [
+    "恒立液压"
+   ],
+   "note": "挖机液压国产替代，但产能不紧",
+   "est": 0,
+   "cr3": 0.4,
+   "cycle": 12,
+   "gap": 0.1,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    29
+   ],
+   "par": [
+    "machine"
+   ]
+  },
+  {
+   "id": "steel",
+   "n": "钢铁",
+   "theme": "steel",
+   "theme_label": "钢铁",
+   "tier": 0,
+   "score": 3,
+   "tradable": true,
+   "who": [
+    "宝钢股份",
+    "华菱钢铁"
+   ],
+   "a": [
+    "宝钢股份",
+    "华菱钢铁"
+   ],
+   "note": "自身集中度低、无定价权，利润被铁矿和需求两头挤",
+   "est": 0,
+   "cr3": 0.3,
+   "cycle": 12,
+   "gap": -0.05,
+   "up": 0,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    3
+   ],
+   "par": []
+  },
+  {
+   "id": "ironore",
+   "n": "铁矿石",
+   "theme": "steel",
+   "theme_label": "钢铁",
+   "tier": 1,
+   "score": 62,
+   "tradable": false,
+   "who": [
+    "力拓（不可交易）",
+    "必和必拓（不可交易）",
+    "淡水河谷（不可交易）",
+    "FMG（不可交易）"
+   ],
+   "a": [],
+   "note": "四大矿山占海运量七成，扩产 4 年——上游极紧，但 A 股买不到；这正是「上游紧、下游无定价权」的典型",
+   "est": 0,
+   "cr3": 0.6,
+   "cycle": 48,
+   "gap": 0.05,
+   "up": 1,
+   "d7": null,
+   "d30": null,
+   "d90": null,
+   "tn": 1,
+   "ser": [
+    62
+   ],
+   "par": [
+    "steel"
+   ]
+  }
+ ],
+ "profiles": {
+  "云南锗业": {
+   "inp": {
+    "nm": "云南锗业",
+    "nd": "inp",
+    "cn": 0.6,
+    "gl": 0.04,
+    "rev": 0.15,
+    "gp": 0.2,
+    "moat": 0.9,
+    "lock": 0.85,
+    "note": "国内唯一 6 英寸光通信级磷化铟量产交付（子公司云南鑫耀）；在手订单约 1.3 万片/3 亿元，与 AOI 签 2027-2031 每年 18 万片 4 英寸长协；但锗产品仍是营收主体，磷化铟是增量",
+    "w": 51
+   }
+  },
+  "源杰科技": {
+   "eml": {
+    "nm": "源杰科技",
+    "nd": "eml",
+    "cn": 0.3,
+    "gl": 0.03,
+    "rev": 0.8,
+    "gp": 0.85,
+    "moat": 0.7,
+    "lock": 0.45,
+    "note": "国产光芯片主力，25G/50G EML 已上量，100G 在验证；全球份额仍小，海外四家占 70%+",
+    "w": 49
+   }
+  },
+  "仕佳光子": {
+   "eml": {
+    "nm": "仕佳光子",
+    "nd": "eml",
+    "cn": 0.2,
+    "gl": 0.02,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.55,
+    "lock": 0.3,
+    "note": "AWG/DFB 为主，EML 不是主力，弹性小于源杰",
+    "w": 30
+   }
+  },
+  "东山精密": {
+   "eml": {
+    "nm": "东山精密",
+    "nd": "eml",
+    "cn": 0.1,
+    "gl": 0.02,
+    "rev": 0.08,
+    "gp": 0.1,
+    "moat": 0.4,
+    "lock": 0.3,
+    "note": "光芯片只是配套业务，主体是 PCB/结构件，不能用光芯片逻辑给它估值",
+    "w": 18
+   }
+  },
+  "中际旭创": {
+   "opt_mod": {
+    "nm": "中际旭创",
+    "nd": "opt_mod",
+    "cn": 0.35,
+    "gl": 0.25,
+    "rev": 0.95,
+    "gp": 0.95,
+    "moat": 0.6,
+    "lock": 0.55,
+    "note": "全球光模块份额第一梯队，800G/1.6T 主供；但模块环节本身不是瓶颈，赚的是量的钱",
+    "w": 56
+   }
+  },
+  "新易盛": {
+   "opt_mod": {
+    "nm": "新易盛",
+    "nd": "opt_mod",
+    "cn": 0.18,
+    "gl": 0.12,
+    "rev": 0.97,
+    "gp": 0.97,
+    "moat": 0.5,
+    "lock": 0.45,
+    "note": "纯光模块标的，弹性最直接，客户集中度高",
+    "w": 47
+   }
+  },
+  "天孚通信": {
+   "opt_mod": {
+    "nm": "天孚通信",
+    "nd": "opt_mod",
+    "cn": 0.12,
+    "gl": 0.06,
+    "rev": 0.85,
+    "gp": 0.8,
+    "moat": 0.55,
+    "lock": 0.4,
+    "note": "光器件平台型，配套光模块厂，受益但不主导",
+    "w": 42
+   }
+  },
+  "沪电股份": {
+   "pcb_srv": {
+    "nm": "沪电股份",
+    "nd": "pcb_srv",
+    "cn": 0.25,
+    "gl": 0.12,
+    "rev": 0.55,
+    "gp": 0.6,
+    "moat": 0.65,
+    "lock": 0.55,
+    "note": "AI 服务器高多层板主供，层数升级单台价值量 3-8 倍",
+    "w": 44
+   }
+  },
+  "胜宏科技": {
+   "pcb_srv": {
+    "nm": "胜宏科技",
+    "nd": "pcb_srv",
+    "cn": 0.12,
+    "gl": 0.05,
+    "rev": 0.35,
+    "gp": 0.4,
+    "moat": 0.5,
+    "lock": 0.35,
+    "note": "AI 板占比提升快，弹性大但基数小",
+    "w": 28
+   }
+  },
+  "深南电路": {
+   "pcb_srv": {
+    "nm": "深南电路",
+    "nd": "pcb_srv",
+    "cn": 0.15,
+    "gl": 0.06,
+    "rev": 0.3,
+    "gp": 0.3,
+    "moat": 0.55,
+    "lock": 0.4,
+    "note": "通信板老牌，AI 占比低于沪电",
+    "w": 29
+   }
+  },
+  "生益科技": {
+   "ccl": {
+    "nm": "生益科技",
+    "nd": "ccl",
+    "cn": 0.3,
+    "gl": 0.12,
+    "rev": 0.7,
+    "gp": 0.72,
+    "moat": 0.55,
+    "lock": 0.45,
+    "note": "覆铜板国内龙头，M6 以上高速料涨价直接受益",
+    "w": 45
+   }
+  },
+  "南亚新材": {
+   "ccl": {
+    "nm": "南亚新材",
+    "nd": "ccl",
+    "cn": 0.08,
+    "gl": 0.03,
+    "rev": 0.6,
+    "gp": 0.55,
+    "moat": 0.4,
+    "lock": 0.3,
+    "note": "弹性标的，规模小、纯度低",
+    "w": 29
+   }
+  },
+  "宏和科技": {
+   "eglass": {
+    "nm": "宏和科技",
+    "nd": "eglass",
+    "cn": 0.35,
+    "gl": 0.12,
+    "rev": 0.35,
+    "gp": 0.55,
+    "moat": 0.7,
+    "lock": 0.65,
+    "note": "1080 薄布国内主供，特种布收入占比 13.5%→35%，毛利率 59%、净利 +334%；客户已付产能保证金锁 2-3 年",
+    "w": 45
+   }
+  },
+  "中国巨石": {
+   "eglass": {
+    "nm": "中国巨石",
+    "nd": "eglass",
+    "cn": 0.3,
+    "gl": 0.15,
+    "rev": 0.12,
+    "gp": 0.1,
+    "moat": 0.45,
+    "lock": 0.35,
+    "note": "电子布是它的小业务，主体是粗纱；弹性不如纯标的，但体量大、能扩产",
+    "w": 27
+   }
+  },
+  "国际复材": {
+   "eglass": {
+    "nm": "国际复材",
+    "nd": "eglass",
+    "cn": 0.18,
+    "gl": 0.06,
+    "rev": 0.25,
+    "gp": 0.22,
+    "moat": 0.4,
+    "lock": 0.3,
+    "note": "Low-Dk 二代布龙头，净利 +151%~194%",
+    "w": 24
+   }
+  },
+  "中材科技": {
+   "eglass": {
+    "nm": "中材科技",
+    "nd": "eglass",
+    "cn": 0.12,
+    "gl": 0.04,
+    "rev": 0.1,
+    "gp": 0.08,
+    "moat": 0.45,
+    "lock": 0.4,
+    "note": "定增 44.81 亿规划 9400 万米，风电叶片是主体",
+    "w": 21
+   }
+  },
+  "铜冠铜箔": {
+   "hvlp": {
+    "nm": "铜冠铜箔",
+    "nd": "hvlp",
+    "cn": 0.2,
+    "gl": 0.06,
+    "rev": 0.45,
+    "gp": 0.35,
+    "moat": 0.4,
+    "lock": 0.3,
+    "note": "HVLP 低轮廓铜箔认证周期长，是 PCB 的隐形卡点",
+    "w": 29
+   }
+  },
+  "鼎泰高科": {
+   "drill": {
+    "nm": "鼎泰高科",
+    "nd": "drill",
+    "cn": 0.35,
+    "gl": 0.1,
+    "rev": 0.65,
+    "gp": 0.55,
+    "moat": 0.45,
+    "lock": 0.3,
+    "note": "微钻耗材，层数越高用量越大",
+    "w": 39
+   }
+  },
+  "兆易创新": {
+   "mem_mod": {
+    "nm": "兆易创新",
+    "nd": "mem_mod",
+    "cn": 0.1,
+    "gl": 0.03,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.6,
+    "lock": 0.4,
+    "note": "NOR/DRAM 自研 + 模组，是设计公司不是纯模组",
+    "w": 35
+   }
+  },
+  "江波龙": {
+   "mem_mod": {
+    "nm": "江波龙",
+    "nd": "mem_mod",
+    "cn": 0.12,
+    "gl": 0.04,
+    "rev": 0.95,
+    "gp": 0.92,
+    "moat": 0.35,
+    "lock": 0.25,
+    "note": "纯模组，赚库存差价，价格弹性最大也最容易被压",
+    "w": 38
+   }
+  },
+  "佰维存储": {
+   "mem_mod": {
+    "nm": "佰维存储",
+    "nd": "mem_mod",
+    "cn": 0.08,
+    "gl": 0.03,
+    "rev": 0.95,
+    "gp": 0.9,
+    "moat": 0.35,
+    "lock": 0.25,
+    "note": "同上，规模小于江波龙",
+    "w": 36
+   }
+  },
+  "德明利": {
+   "mem_mod": {
+    "nm": "德明利",
+    "nd": "mem_mod",
+    "cn": 0.06,
+    "gl": 0.02,
+    "rev": 0.95,
+    "gp": 0.9,
+    "moat": 0.3,
+    "lock": 0.2,
+    "note": "小体量高弹性",
+    "w": 34
+   }
+  },
+  "澜起科技": {
+   "dram_if": {
+    "nm": "澜起科技",
+    "nd": "dram_if",
+    "cn": 0.45,
+    "gl": 0.25,
+    "rev": 0.9,
+    "gp": 0.85,
+    "moat": 0.85,
+    "lock": 0.6,
+    "note": "DDR5 接口芯片全球三强之一，格局最好的一环；但需求跟服务器走，不是涨价环节",
+    "w": 63
+   }
+  },
+  "北方华创": {
+   "semi_eq": {
+    "nm": "北方华创",
+    "nd": "semi_eq",
+    "cn": 0.25,
+    "gl": 0.05,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.7,
+    "lock": 0.4,
+    "note": "国产设备平台型龙头，品类最全",
+    "w": 48
+   }
+  },
+  "中微公司": {
+   "semi_eq": {
+    "nm": "中微公司",
+    "nd": "semi_eq",
+    "cn": 0.18,
+    "gl": 0.04,
+    "rev": 0.8,
+    "gp": 0.8,
+    "moat": 0.65,
+    "lock": 0.35,
+    "note": "刻蚀主力，HBM 混合键合配套",
+    "w": 43
+   }
+  },
+  "拓荆科技": {
+   "semi_eq": {
+    "nm": "拓荆科技",
+    "nd": "semi_eq",
+    "cn": 0.12,
+    "gl": 0.03,
+    "rev": 0.8,
+    "gp": 0.78,
+    "moat": 0.6,
+    "lock": 0.3,
+    "note": "薄膜沉积，先进封装受益",
+    "w": 40
+   }
+  },
+  "盛美上海": {
+   "semi_eq": {
+    "nm": "盛美上海",
+    "nd": "semi_eq",
+    "cn": 0.1,
+    "gl": 0.03,
+    "rev": 0.85,
+    "gp": 0.8,
+    "moat": 0.55,
+    "lock": 0.3,
+    "note": "清洗设备",
+    "w": 39
+   }
+  },
+  "华海清科": {
+   "hbm": {
+    "nm": "华海清科",
+    "nd": "hbm",
+    "cn": 0.2,
+    "gl": 0.05,
+    "rev": 0.8,
+    "gp": 0.75,
+    "moat": 0.7,
+    "lock": 0.35,
+    "note": "CMP 国产独供，HBM 堆叠关键设备",
+    "w": 44
+   }
+  },
+  "长川科技": {
+   "semi_eq": {
+    "nm": "长川科技",
+    "nd": "semi_eq",
+    "cn": 0.1,
+    "gl": 0.03,
+    "rev": 0.6,
+    "gp": 0.55,
+    "moat": 0.5,
+    "lock": 0.25,
+    "note": "测试设备",
+    "w": 31
+   }
+  },
+  "五洲新春": {
+   "screw": {
+    "nm": "五洲新春",
+    "nd": "screw",
+    "cn": 0.12,
+    "gl": 0.03,
+    "rev": 0.15,
+    "gp": 0.18,
+    "moat": 0.4,
+    "lock": 0.3,
+    "note": "规划 210 万套、实际周产 500 套；丝杠是机器人里最可能卡的环节，但良率没跨过去",
+    "w": 20
+   }
+  },
+  "贝斯特": {
+   "screw": {
+    "nm": "贝斯特",
+    "nd": "screw",
+    "cn": 0.06,
+    "gl": 0.02,
+    "rev": 0.1,
+    "gp": 0.12,
+    "moat": 0.35,
+    "lock": 0.25,
+    "note": "2026 上半年丝杠营收仅 22.3 万元，还在样件阶段",
+    "w": 15
+   }
+  },
+  "恒立液压": {
+   "hyd": {
+    "nm": "恒立液压",
+    "nd": "hyd",
+    "cn": 0.3,
+    "gl": 0.1,
+    "rev": 0.25,
+    "gp": 0.28,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "挖机液压龙头，丝杠是新增曲线不是主业",
+    "w": 32
+   }
+  },
+  "双林股份": {
+   "screw": {
+    "nm": "双林股份",
+    "nd": "screw",
+    "cn": 0.05,
+    "gl": 0.02,
+    "rev": 0.08,
+    "gp": 0.1,
+    "moat": 0.3,
+    "lock": 0.2,
+    "note": "C3 丝杠打到 499 元，价格战参与者",
+    "w": 13
+   }
+  },
+  "绿的谐波": {
+   "harmo": {
+    "nm": "绿的谐波",
+    "nd": "harmo",
+    "cn": 0.6,
+    "gl": 0.15,
+    "rev": 0.9,
+    "gp": 0.9,
+    "moat": 0.75,
+    "lock": 0.55,
+    "note": "国内人形谐波份额 60-80%、与宇树签三年独家 11 万台、在手订单 28 亿排产到 2027 末；但均价年降 14.6%、毛利率 41→36→32.71%，量增价减",
+    "w": 63
+   }
+  },
+  "双环传动": {
+   "harmo": {
+    "nm": "双环传动",
+    "nd": "harmo",
+    "cn": 0.25,
+    "gl": 0.06,
+    "rev": 0.25,
+    "gp": 0.25,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "齿轮主业，谐波是副线",
+    "w": 30
+   }
+  },
+  "中大力德": {
+   "harmo": {
+    "nm": "中大力德",
+    "nd": "harmo",
+    "cn": 0.1,
+    "gl": 0.03,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.45,
+    "lock": 0.25,
+    "note": "减速器+电机一体化",
+    "w": 24
+   }
+  },
+  "三花智控": {
+   "actuator": {
+    "nm": "三花智控",
+    "nd": "actuator",
+    "cn": 0.35,
+    "gl": 0.12,
+    "rev": 0.15,
+    "gp": 0.15,
+    "moat": 0.6,
+    "lock": 0.7,
+    "note": "特斯拉 T 链执行器总成，绑定最深",
+    "w": 37
+   }
+  },
+  "汇川技术": {
+   "motor": {
+    "nm": "汇川技术",
+    "nd": "motor",
+    "cn": 0.25,
+    "gl": 0.08,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "伺服/电机平台，机器人是增量",
+    "w": 32
+   }
+  },
+  "鸣志电器": {
+   "motor": {
+    "nm": "鸣志电器",
+    "nd": "motor",
+    "cn": 0.1,
+    "gl": 0.03,
+    "rev": 0.25,
+    "gp": 0.25,
+    "moat": 0.5,
+    "lock": 0.3,
+    "note": "空心杯电机追 Faulhaber",
+    "w": 24
+   }
+  },
+  "宁德时代": {
+   "cell": {
+    "nm": "宁德时代",
+    "nd": "cell",
+    "cn": 0.45,
+    "gl": 0.37,
+    "rev": 0.75,
+    "gp": 0.7,
+    "moat": 0.85,
+    "lock": 0.6,
+    "note": "全球动力电池份额第一，但电芯环节过剩、价格战",
+    "w": 61
+   }
+  },
+  "比亚迪": {
+   "ev": {
+    "nm": "比亚迪",
+    "nd": "ev",
+    "cn": 0.12,
+    "gl": 0.06,
+    "rev": 0.8,
+    "gp": 0.8,
+    "moat": 0.6,
+    "lock": 0.45,
+    "note": "整车+电池一体，垂直整合压低上游议价",
+    "w": 43
+   }
+  },
+  "当升科技": {
+   "cathode": {
+    "nm": "当升科技",
+    "nd": "cathode",
+    "cn": 0.15,
+    "gl": 0.05,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.45,
+    "lock": 0.3,
+    "note": "正极加工费模式",
+    "w": 27
+   }
+  },
+  "容百科技": {
+   "cathode": {
+    "nm": "容百科技",
+    "nd": "cathode",
+    "cn": 0.18,
+    "gl": 0.06,
+    "rev": 0.4,
+    "gp": 0.38,
+    "moat": 0.45,
+    "lock": 0.3,
+    "note": "高镍正极",
+    "w": 29
+   }
+  },
+  "天赐材料": {
+   "electro": {
+    "nm": "天赐材料",
+    "nd": "electro",
+    "cn": 0.3,
+    "gl": 0.1,
+    "rev": 0.55,
+    "gp": 0.5,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "六氟+电解液一体，上轮周期最早反应",
+    "w": 38
+   }
+  },
+  "恩捷股份": {
+   "sep": {
+    "nm": "恩捷股份",
+    "nd": "sep",
+    "cn": 0.4,
+    "gl": 0.15,
+    "rev": 0.75,
+    "gp": 0.75,
+    "moat": 0.7,
+    "lock": 0.45,
+    "note": "隔膜全球龙头，格局最稳但产能利用率下行",
+    "w": 52
+   }
+  },
+  "赣锋锂业": {
+   "li_salt": {
+    "nm": "赣锋锂业",
+    "nd": "li_salt",
+    "cn": 0.15,
+    "gl": 0.08,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "锂盐+资源一体，锂价击穿成本线",
+    "w": 35
+   }
+  },
+  "天齐锂业": {
+   "li_salt": {
+    "nm": "天齐锂业",
+    "nd": "li_salt",
+    "cn": 0.12,
+    "gl": 0.06,
+    "rev": 0.7,
+    "gp": 0.7,
+    "moat": 0.55,
+    "lock": 0.3,
+    "note": "格林布什矿，成本最低但杠杆高",
+    "w": 37
+   }
+  },
+  "阳光电源": {
+   "inv": {
+    "nm": "阳光电源",
+    "nd": "inv",
+    "cn": 0.3,
+    "gl": 0.15,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.65,
+    "lock": 0.45,
+    "note": "逆变器+储能系统双龙头",
+    "w": 43
+   }
+  },
+  "特变电工": {
+   "grid_eq": {
+    "nm": "特变电工",
+    "nd": "grid_eq",
+    "cn": 0.12,
+    "gl": 0.05,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.55,
+    "lock": 0.4,
+    "note": "变压器出海受益",
+    "w": 30
+   }
+  },
+  "思源电气": {
+   "grid_eq": {
+    "nm": "思源电气",
+    "nd": "grid_eq",
+    "cn": 0.08,
+    "gl": 0.03,
+    "rev": 0.3,
+    "gp": 0.3,
+    "moat": 0.5,
+    "lock": 0.35,
+    "note": "开关/互感器",
+    "w": 25
+   }
+  },
+  "金力永磁": {
+   "magnet": {
+    "nm": "金力永磁",
+    "nd": "magnet",
+    "cn": 0.2,
+    "gl": 0.06,
+    "rev": 0.9,
+    "gp": 0.9,
+    "moat": 0.55,
+    "lock": 0.4,
+    "note": "高性能钕铁硼，赚加工费",
+    "w": 45
+   }
+  },
+  "正海磁材": {
+   "magnet": {
+    "nm": "正海磁材",
+    "nd": "magnet",
+    "cn": 0.1,
+    "gl": 0.03,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.45,
+    "lock": 0.3,
+    "note": "磁材二线",
+    "w": 38
+   }
+  },
+  "北方稀土": {
+   "re_sep": {
+    "nm": "北方稀土",
+    "nd": "re_sep",
+    "cn": 0.5,
+    "gl": 0.3,
+    "rev": 0.8,
+    "gp": 0.8,
+    "moat": 0.85,
+    "lock": 0.55,
+    "note": "配额最大，分离+矿一体",
+    "w": 62
+   }
+  },
+  "中国稀土": {
+   "re_sep": {
+    "nm": "中国稀土",
+    "nd": "re_sep",
+    "cn": 0.25,
+    "gl": 0.1,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.75,
+    "lock": 0.45,
+    "note": "离子型稀土平台",
+    "w": 51
+   }
+  },
+  "中航沈飞": {
+   "def_air": {
+    "nm": "中航沈飞",
+    "nd": "def_air",
+    "cn": 0.4,
+    "gl": 0.2,
+    "rev": 0.9,
+    "gp": 0.9,
+    "moat": 0.75,
+    "lock": 0.55,
+    "note": "歼击机主机厂",
+    "w": 59
+   }
+  },
+  "航发动力": {
+   "def_air": {
+    "nm": "航发动力",
+    "nd": "def_air",
+    "cn": 0.35,
+    "gl": 0.18,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.75,
+    "lock": 0.5,
+    "note": "航空发动机唯一整机",
+    "w": 55
+   }
+  },
+  "中航光电": {
+   "def_elec": {
+    "nm": "中航光电",
+    "nd": "def_elec",
+    "cn": 0.25,
+    "gl": 0.1,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.6,
+    "lock": 0.4,
+    "note": "军工连接器龙头",
+    "w": 34
+   }
+  },
+  "航天电器": {
+   "def_elec": {
+    "nm": "航天电器",
+    "nd": "def_elec",
+    "cn": 0.15,
+    "gl": 0.06,
+    "rev": 0.3,
+    "gp": 0.3,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "连接器/继电器",
+    "w": 28
+   }
+  },
+  "立讯精密": {
+   "ce_asm": {
+    "nm": "立讯精密",
+    "nd": "ce_asm",
+    "cn": 0.2,
+    "gl": 0.08,
+    "rev": 0.55,
+    "gp": 0.5,
+    "moat": 0.55,
+    "lock": 0.6,
+    "note": "果链组装+连接器，绑定最深",
+    "w": 39
+   }
+  },
+  "歌尔股份": {
+   "ce_asm": {
+    "nm": "歌尔股份",
+    "nd": "ce_asm",
+    "cn": 0.15,
+    "gl": 0.06,
+    "rev": 0.35,
+    "gp": 0.35,
+    "moat": 0.5,
+    "lock": 0.45,
+    "note": "声学/VR 组装",
+    "w": 30
+   }
+  },
+  "蓝思科技": {
+   "ce_asm": {
+    "nm": "蓝思科技",
+    "nd": "ce_asm",
+    "cn": 0.12,
+    "gl": 0.05,
+    "rev": 0.45,
+    "gp": 0.45,
+    "moat": 0.45,
+    "lock": 0.35,
+    "note": "玻璃盖板",
+    "w": 29
+   }
+  },
+  "闻泰科技": {
+   "ce_asm": {
+    "nm": "闻泰科技",
+    "nd": "ce_asm",
+    "cn": 0.1,
+    "gl": 0.04,
+    "rev": 0.3,
+    "gp": 0.3,
+    "moat": 0.4,
+    "lock": 0.3,
+    "note": "ODM+功率半导体",
+    "w": 23
+   }
+  },
+  "韦尔股份": {
+   "cis": {
+    "nm": "韦尔股份",
+    "nd": "cis",
+    "cn": 0.25,
+    "gl": 0.1,
+    "rev": 0.6,
+    "gp": 0.6,
+    "moat": 0.65,
+    "lock": 0.45,
+    "note": "CIS 国产主力，索尼三星仍主导",
+    "w": 42
+   }
+  },
+  "海康威视": {
+   "sec_cam": {
+    "nm": "海康威视",
+    "nd": "sec_cam",
+    "cn": 0.35,
+    "gl": 0.15,
+    "rev": 0.7,
+    "gp": 0.7,
+    "moat": 0.65,
+    "lock": 0.4,
+    "note": "安防龙头，芯片是成本项",
+    "w": 48
+   }
+  },
+  "大华股份": {
+   "sec_cam": {
+    "nm": "大华股份",
+    "nd": "sec_cam",
+    "cn": 0.15,
+    "gl": 0.06,
+    "rev": 0.75,
+    "gp": 0.75,
+    "moat": 0.5,
+    "lock": 0.3,
+    "note": "安防第二",
+    "w": 38
+   }
+  },
+  "京东方A": {
+   "panel": {
+    "nm": "京东方A",
+    "nd": "panel",
+    "cn": 0.28,
+    "gl": 0.15,
+    "rev": 0.8,
+    "gp": 0.8,
+    "moat": 0.6,
+    "lock": 0.35,
+    "note": "面板龙头，价格随供需摆动",
+    "w": 46
+   }
+  },
+  "TCL科技": {
+   "panel": {
+    "nm": "TCL科技",
+    "nd": "panel",
+    "cn": 0.2,
+    "gl": 0.1,
+    "rev": 0.65,
+    "gp": 0.65,
+    "moat": 0.55,
+    "lock": 0.3,
+    "note": "面板+光伏双主业",
+    "w": 38
+   }
+  },
+  "美的集团": {
+   "appliance": {
+    "nm": "美的集团",
+    "nd": "appliance",
+    "cn": 0.2,
+    "gl": 0.1,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.6,
+    "lock": 0.4,
+    "note": "家电龙头，压缩机自供",
+    "w": 38
+   }
+  },
+  "格力电器": {
+   "appliance": {
+    "nm": "格力电器",
+    "nd": "appliance",
+    "cn": 0.15,
+    "gl": 0.08,
+    "rev": 0.7,
+    "gp": 0.7,
+    "moat": 0.6,
+    "lock": 0.4,
+    "note": "空调为主，压缩机自供",
+    "w": 40
+   }
+  },
+  "海尔智家": {
+   "appliance": {
+    "nm": "海尔智家",
+    "nd": "appliance",
+    "cn": 0.18,
+    "gl": 0.09,
+    "rev": 0.6,
+    "gp": 0.6,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "全球化布局",
+    "w": 37
+   }
+  },
+  "苏泊尔": {
+   "appliance": {
+    "nm": "苏泊尔",
+    "nd": "appliance",
+    "cn": 0.08,
+    "gl": 0.04,
+    "rev": 0.8,
+    "gp": 0.8,
+    "moat": 0.45,
+    "lock": 0.3,
+    "note": "小家电，受控股股东影响",
+    "w": 36
+   }
+  },
+  "贵州茅台": {
+   "liquor": {
+    "nm": "贵州茅台",
+    "nd": "liquor",
+    "cn": 0.25,
+    "gl": 0.1,
+    "rev": 0.9,
+    "gp": 0.9,
+    "moat": 0.95,
+    "lock": 0.6,
+    "note": "高端酒份额第一，基酒 5 年刚性",
+    "w": 58
+   }
+  },
+  "五粮液": {
+   "liquor": {
+    "nm": "五粮液",
+    "nd": "liquor",
+    "cn": 0.15,
+    "gl": 0.06,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.8,
+    "lock": 0.45,
+    "note": "浓香龙头",
+    "w": 49
+   }
+  },
+  "泸州老窖": {
+   "liquor": {
+    "nm": "泸州老窖",
+    "nd": "liquor",
+    "cn": 0.1,
+    "gl": 0.04,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.75,
+    "lock": 0.4,
+    "note": "国窖 1573",
+    "w": 45
+   }
+  },
+  "山西汾酒": {
+   "liquor": {
+    "nm": "山西汾酒",
+    "nd": "liquor",
+    "cn": 0.08,
+    "gl": 0.03,
+    "rev": 0.85,
+    "gp": 0.85,
+    "moat": 0.7,
+    "lock": 0.35,
+    "note": "清香龙头",
+    "w": 43
+   }
+  },
+  "洋河股份": {
+   "liquor": {
+    "nm": "洋河股份",
+    "nd": "liquor",
+    "cn": 0.08,
+    "gl": 0.03,
+    "rev": 0.8,
+    "gp": 0.8,
+    "moat": 0.65,
+    "lock": 0.35,
+    "note": "苏酒",
+    "w": 41
+   }
+  },
+  "伊利股份": {
+   "food": {
+    "nm": "伊利股份",
+    "nd": "food",
+    "cn": 0.2,
+    "gl": 0.08,
+    "rev": 0.7,
+    "gp": 0.7,
+    "moat": 0.6,
+    "lock": 0.35,
+    "note": "乳业龙头",
+    "w": 41
+   }
+  },
+  "海天味业": {
+   "food": {
+    "nm": "海天味业",
+    "nd": "food",
+    "cn": 0.12,
+    "gl": 0.05,
+    "rev": 0.75,
+    "gp": 0.75,
+    "moat": 0.65,
+    "lock": 0.35,
+    "note": "调味品龙头",
+    "w": 41
+   }
+  },
+  "双汇发展": {
+   "food": {
+    "nm": "双汇发展",
+    "nd": "food",
+    "cn": 0.1,
+    "gl": 0.04,
+    "rev": 0.5,
+    "gp": 0.55,
+    "moat": 0.5,
+    "lock": 0.3,
+    "note": "屠宰+肉制品",
+    "w": 31
+   }
+  },
+  "三一重工": {
+   "machine": {
+    "nm": "三一重工",
+    "nd": "machine",
+    "cn": 0.2,
+    "gl": 0.08,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.55,
+    "lock": 0.35,
+    "note": "挖机龙头",
+    "w": 36
+   }
+  },
+  "中联重科": {
+   "machine": {
+    "nm": "中联重科",
+    "nd": "machine",
+    "cn": 0.12,
+    "gl": 0.05,
+    "rev": 0.5,
+    "gp": 0.5,
+    "moat": 0.5,
+    "lock": 0.3,
+    "note": "起重机/混凝土",
+    "w": 31
+   }
+  },
+  "宝钢股份": {
+   "steel": {
+    "nm": "宝钢股份",
+    "nd": "steel",
+    "cn": 0.08,
+    "gl": 0.04,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.5,
+    "lock": 0.3,
+    "note": "宝钢体量大但钢铁无定价权",
+    "w": 31
+   }
+  },
+  "华菱钢铁": {
+   "steel": {
+    "nm": "华菱钢铁",
+    "nd": "steel",
+    "cn": 0.05,
+    "gl": 0.02,
+    "rev": 0.6,
+    "gp": 0.6,
+    "moat": 0.4,
+    "lock": 0.25,
+    "note": "板材为主",
+    "w": 28
+   }
+  },
+  "海光信息": {
+   "ai_chip": {
+    "nm": "海光信息",
+    "nd": "ai_chip",
+    "cn": 0.3,
+    "gl": 0.03,
+    "rev": 0.9,
+    "gp": 0.9,
+    "moat": 0.75,
+    "lock": 0.55,
+    "note": "国产服务器 CPU/DCU，替代逻辑",
+    "w": 54
+   }
+  },
+  "寒武纪": {
+   "ai_chip": {
+    "nm": "寒武纪",
+    "nd": "ai_chip",
+    "cn": 0.05,
+    "gl": 0.01,
+    "rev": 0.9,
+    "gp": 0.9,
+    "moat": 0.7,
+    "lock": 0.4,
+    "note": "国产 AI 芯片，收入体量小、估值靠预期",
+    "w": 44
+   }
+  },
+  "三安光电": {
+   "csmc": {
+    "nm": "三安光电",
+    "nd": "csmc",
+    "cn": 0.2,
+    "gl": 0.06,
+    "rev": 0.55,
+    "gp": 0.55,
+    "moat": 0.55,
+    "lock": 0.3,
+    "note": "化合物半导体+LED",
+    "w": 35
+   }
+  }
+ },
+ "name2nodes": {
+  "浪潮信息": [
+   "ai_srv"
+  ],
+  "工业富联": [
+   "ai_srv"
+  ],
+  "紫光股份": [
+   "ai_srv"
+  ],
+  "闻泰科技": [
+   "ai_srv",
+   "ce_asm"
+  ],
+  "海光信息": [
+   "ai_chip"
+  ],
+  "寒武纪": [
+   "ai_chip"
+  ],
+  "沪电股份": [
+   "pcb_srv"
+  ],
+  "深南电路": [
+   "pcb_srv"
+  ],
+  "胜宏科技": [
+   "pcb_srv"
+  ],
+  "鹏鼎控股": [
+   "pcb_srv"
+  ],
+  "科翔股份": [
+   "pcb_srv"
+  ],
+  "生益科技": [
+   "ccl"
+  ],
+  "南亚新材": [
+   "ccl"
+  ],
+  "宏和科技": [
+   "eglass"
+  ],
+  "中国巨石": [
+   "eglass",
+   "esilk"
+  ],
+  "国际复材": [
+   "eglass"
+  ],
+  "中材科技": [
+   "eglass"
+  ],
+  "铜冠铜箔": [
+   "hvlp"
+  ],
+  "鼎泰高科": [
+   "drill"
+  ],
+  "中际旭创": [
+   "opt_mod"
+  ],
+  "新易盛": [
+   "opt_mod"
+  ],
+  "天孚通信": [
+   "opt_mod"
+  ],
+  "源杰科技": [
+   "eml"
+  ],
+  "仕佳光子": [
+   "eml"
+  ],
+  "东山精密": [
+   "eml"
+  ],
+  "云南锗业": [
+   "inp"
+  ],
+  "亨通光电": [
+   "fiber"
+  ],
+  "长飞光纤": [
+   "fiber"
+  ],
+  "江波龙": [
+   "mem_mod"
+  ],
+  "佰维存储": [
+   "mem_mod"
+  ],
+  "德明利": [
+   "mem_mod"
+  ],
+  "兆易创新": [
+   "mem_mod",
+   "mcu"
+  ],
+  "北京君正": [
+   "mem_mod"
+  ],
+  "深科技": [
+   "mem_mod"
+  ],
+  "华海清科": [
+   "hbm",
+   "semi_eq"
+  ],
+  "中微公司": [
+   "hbm",
+   "semi_eq"
+  ],
+  "澜起科技": [
+   "dram_if"
+  ],
+  "中芯国际": [
+   "wafer"
+  ],
+  "华虹宏力": [
+   "wafer"
+  ],
+  "北方华创": [
+   "semi_eq"
+  ],
+  "拓荆科技": [
+   "semi_eq"
+  ],
+  "盛美上海": [
+   "semi_eq"
+  ],
+  "中科飞测": [
+   "semi_eq"
+  ],
+  "长川科技": [
+   "semi_eq"
+  ],
+  "富创精密": [
+   "parts"
+  ],
+  "新莱应材": [
+   "parts",
+   "valve"
+  ],
+  "长电科技": [
+   "pkg"
+  ],
+  "通富微电": [
+   "pkg"
+  ],
+  "华天科技": [
+   "pkg"
+  ],
+  "三安光电": [
+   "csmc"
+  ],
+  "英维克": [
+   "liquid"
+  ],
+  "高澜股份": [
+   "liquid"
+  ],
+  "三花智控": [
+   "coldplate",
+   "actuator"
+  ],
+  "欧陆通": [
+   "cdu"
+  ],
+  "五洲新春": [
+   "screw"
+  ],
+  "贝斯特": [
+   "screw"
+  ],
+  "恒立液压": [
+   "screw",
+   "hyd"
+  ],
+  "双林股份": [
+   "screw"
+  ],
+  "绿的谐波": [
+   "harmo"
+  ],
+  "双环传动": [
+   "harmo"
+  ],
+  "中大力德": [
+   "harmo"
+  ],
+  "汇川技术": [
+   "motor"
+  ],
+  "鸣志电器": [
+   "motor"
+  ],
+  "雷赛智能": [
+   "motor"
+  ],
+  "柯力传感": [
+   "force6"
+  ],
+  "比亚迪": [
+   "ev"
+  ],
+  "长城汽车": [
+   "ev"
+  ],
+  "上汽集团": [
+   "ev"
+  ],
+  "长安汽车": [
+   "ev"
+  ],
+  "赛力斯": [
+   "ev"
+  ],
+  "宁德时代": [
+   "cell",
+   "storage_cell",
+   "ss_cell"
+  ],
+  "当升科技": [
+   "cathode",
+   "sulfide"
+  ],
+  "容百科技": [
+   "cathode"
+  ],
+  "天赐材料": [
+   "electro"
+  ],
+  "恩捷股份": [
+   "sep"
+  ],
+  "赣锋锂业": [
+   "li_salt",
+   "sulfide"
+  ],
+  "天齐锂业": [
+   "li_salt"
+  ],
+  "隆基绿能": [
+   "mod"
+  ],
+  "晶澳科技": [
+   "mod"
+  ],
+  "天合光能": [
+   "mod"
+  ],
+  "协鑫集成": [
+   "mod"
+  ],
+  "TCL中环": [
+   "cellpv"
+  ],
+  "爱旭股份": [
+   "cellpv"
+  ],
+  "通威股份": [
+   "cellpv",
+   "poly"
+  ],
+  "大全能源": [
+   "poly"
+  ],
+  "阳光电源": [
+   "inv",
+   "storage_sys"
+  ],
+  "特变电工": [
+   "grid_eq"
+  ],
+  "思源电气": [
+   "grid_eq"
+  ],
+  "宝钢股份": [
+   "si_steel",
+   "steel"
+  ],
+  "金力永磁": [
+   "magnet"
+  ],
+  "正海磁材": [
+   "magnet"
+  ],
+  "北方稀土": [
+   "re_sep",
+   "re_mine"
+  ],
+  "中国稀土": [
+   "re_sep",
+   "re_mine"
+  ],
+  "中航沈飞": [
+   "def_air"
+  ],
+  "航发动力": [
+   "def_air"
+  ],
+  "中航光电": [
+   "def_elec"
+  ],
+  "航天电器": [
+   "def_elec"
+  ],
+  "中国核电": [
+   "nuc_op"
+  ],
+  "中国广核": [
+   "nuc_op"
+  ],
+  "东方电气": [
+   "nuc_eq"
+  ],
+  "江苏神通": [
+   "nuc_eq"
+  ],
+  "万丰奥威": [
+   "evtol"
+  ],
+  "卧龙电驱": [
+   "avmotor"
+  ],
+  "恒瑞医药": [
+   "biotech"
+  ],
+  "药明康德": [
+   "cxo"
+  ],
+  "凯莱英": [
+   "cxo"
+  ],
+  "泰格医药": [
+   "cxo"
+  ],
+  "迈瑞医疗": [
+   "meddev"
+  ],
+  "立讯精密": [
+   "ce_asm"
+  ],
+  "歌尔股份": [
+   "ce_asm"
+  ],
+  "蓝思科技": [
+   "ce_asm"
+  ],
+  "韦尔股份": [
+   "cis"
+  ],
+  "海康威视": [
+   "sec_cam"
+  ],
+  "大华股份": [
+   "sec_cam"
+  ],
+  "京东方A": [
+   "panel"
+  ],
+  "TCL科技": [
+   "panel"
+  ],
+  "美的集团": [
+   "appliance"
+  ],
+  "格力电器": [
+   "appliance"
+  ],
+  "海尔智家": [
+   "appliance"
+  ],
+  "苏泊尔": [
+   "appliance"
+  ],
+  "海立股份": [
+   "compressor"
+  ],
+  "贵州茅台": [
+   "liquor"
+  ],
+  "五粮液": [
+   "liquor"
+  ],
+  "泸州老窖": [
+   "liquor"
+  ],
+  "山西汾酒": [
+   "liquor"
+  ],
+  "洋河股份": [
+   "liquor"
+  ],
+  "裕同科技": [
+   "package"
+  ],
+  "伊利股份": [
+   "food"
+  ],
+  "海天味业": [
+   "food"
+  ],
+  "双汇发展": [
+   "food"
+  ],
+  "三一重工": [
+   "machine"
+  ],
+  "中联重科": [
+   "machine"
+  ],
+  "华菱钢铁": [
+   "steel"
+  ]
+ },
+ "codes": {
+  "云南锗业": "002428",
+  "源杰科技": "688498",
+  "仕佳光子": "688313",
+  "长光华芯": "688048",
+  "绿的谐波": "688017",
+  "双环传动": "002472",
+  "中大力德": "002896",
+  "五洲新春": "603667",
+  "贝斯特": "300580",
+  "双林股份": "300100",
+  "金力永磁": "300748",
+  "正海磁材": "300224",
+  "英维克": "002837",
+  "高澜股份": "300499",
+  "欧陆通": "300870",
+  "海立股份": "600619",
+  "江苏神通": "002438",
+  "东方电气": "600875",
+  "卧龙电驱": "600580",
+  "富创精密": "688409",
+  "新莱应材": "300260",
+  "裕同科技": "002831",
+  "柯力传感": "603662",
+  "鸣志电器": "603728",
+  "雷赛智能": "002979",
+  "拓普集团": "601689",
+  "赛腾股份": "603283",
+  "中矿资源": "002738",
+  "亿纬锂能": "300014",
+  "国轩高科": "002074",
+  "鹏辉能源": "300438",
+  "多氟多": "002407",
+  "厦钨新能": "688778",
+  "科华数据": "002335",
+  "首钢股份": "000959",
+  "许继电气": "000400"
+ },
+ "top": [
+  {
+   "n": "磷化铟衬底",
+   "theme": "光模块/CPO",
+   "score": 89,
+   "who": [
+    "云南锗业"
+   ],
+   "tradable": true,
+   "note": "CR3 超 90%、中国厂商不足 5%；2026 需求 260-300 万片对有效产能 75 万片，缺口超 70%；2 寸 800 涨到 2500 美元、6 寸 1400 涨到 5000 美元；认证 18-24 个月"
+  },
+  {
+   "n": "AI 算力芯片（GPU/ASIC）",
+   "theme": "AI 算力",
+   "score": 82,
+   "who": [
+    "海光信息",
+    "寒武纪"
+   ],
+   "tradable": true,
+   "note": "真正的紧是英伟达的产能与 CoWoS 配额；A 股买不到它，只能买国产替代和它的配套"
+  },
+  {
+   "n": "DRAM/NAND 晶圆",
+   "theme": "存储",
+   "score": 80,
+   "who": [
+    "三星（不可交易）",
+    "SK 海力士（不可交易）",
+    "美光（不可交易）"
+   ],
+   "tradable": false,
+   "note": "三大厂占 91%+，产能排到 2028-2029，长协锁定 2027/2028 产能 50%+——A 股买不到，只能买影子"
+  },
+  {
+   "n": "先进封装 CoWoS",
+   "theme": "AI 算力",
+   "score": 72,
+   "who": [
+    "台积电（不可交易）",
+    "日月光（不可交易）",
+    "安靠（不可交易）"
+   ],
+   "tradable": false,
+   "note": "台积电一家占七成，扩产要 3 年，是英伟达交付量的真实天花板"
+  },
+  {
+   "n": "光芯片 EML/CW",
+   "theme": "光模块/CPO",
+   "score": 72,
+   "who": [
+    "源杰科技",
+    "仕佳光子",
+    "东山精密"
+   ],
+   "tradable": true,
+   "note": "Lumentum 一家占 50-60%，三家合计高端 70%+；自述新建产能从动工到有效供给要 3-5 年，产能排到 2029 初"
+  },
+  {
+   "n": "稀土矿",
+   "theme": "稀土",
+   "score": 72,
+   "who": [
+    "北方稀土",
+    "中国稀土"
+   ],
+   "tradable": true,
+   "note": "矿端集中度最高，但配额决定产量而非价格"
+  },
+  {
+   "n": "高端织机",
+   "theme": "PCB/覆铜板",
+   "score": 71,
+   "who": [
+    "丰田自动织机（日本，不可交易）"
+   ],
+   "tradable": false,
+   "note": "全球高端电子布喷气织机 90%+ 被丰田占据，1080 及以下超薄布市占近 95%，交期 18-24 个月——整条链最硬但买不到的一环"
+  },
+  {
+   "n": "HBM 堆叠 / TSV 设备",
+   "theme": "存储",
+   "score": 68,
+   "who": [
+    "华海清科",
+    "中微公司"
+   ],
+   "tradable": true,
+   "note": "HBM 每比特消耗晶圆是标准 DRAM 的 3-4 倍，混合键合设备交期长"
+  },
+  {
+   "n": "稀土分离 / 氧化物",
+   "theme": "稀土",
+   "score": 62,
+   "who": [
+    "北方稀土",
+    "中国稀土"
+   ],
+   "tradable": true,
+   "note": "配额制，分离产能受指标约束"
+  },
+  {
+   "n": "玻璃基板",
+   "theme": "面板",
+   "score": 62,
+   "who": [
+    "康宁（美）",
+    "旭硝子（日）",
+    "电气硝子（日）"
+   ],
+   "tradable": false,
+   "note": "CR3 九成，扩产 3 年，A 股买不到"
+  },
+  {
+   "n": "铁矿石",
+   "theme": "钢铁",
+   "score": 62,
+   "who": [
+    "力拓（不可交易）",
+    "必和必拓（不可交易）",
+    "淡水河谷（不可交易）",
+    "FMG（不可交易）"
+   ],
+   "tradable": false,
+   "note": "四大矿山占海运量七成，扩产 4 年——上游极紧，但 A 股买不到；这正是「上游紧、下游无定价权」的典型"
+  },
+  {
+   "n": "电子布（薄布）",
+   "theme": "PCB/覆铜板",
+   "score": 61,
+   "who": [
+    "宏和科技",
+    "中国巨石",
+    "国际复材",
+    "中材科技"
+   ],
+   "tradable": true,
+   "note": "1080 薄布一年 5.0 涨到 20.8 元/米；宏和毛利率 59%、净利 +334%；客户已付产能保证金锁 2-3 年"
+  },
+  {
+   "n": "高纯铟 7N",
+   "theme": "光模块/CPO",
+   "score": 60,
+   "who": [
+    "株洲科能（未上市）",
+    "北京通美（AXT 子公司）"
+   ],
+   "tradable": false,
+   "note": "中国精铟产量占全球七成，7N 稳定量产仅少数几家；精铟 2960 涨到 5400 元/公斤，涨 80%；铟是铅锌伴生，供给弹性几乎为零"
+  },
+  {
+   "n": "电子纱 / 铂铑漏板",
+   "theme": "PCB/覆铜板",
+   "score": 58,
+   "who": [
+    "中国巨石"
+   ],
+   "tradable": true,
+   "note": "高端超细纱长期依赖日东纺、AGY；产线用铂铑合金漏板，贵金属涨价直接推高投资额"
+  },
+  {
+   "n": "硫化锂 / 电解质",
+   "theme": "固态电池",
+   "score": 58,
+   "who": [
+    "赣锋锂业",
+    "当升科技"
+   ],
+   "tradable": true,
+   "note": "硫化锂 200 万元/吨，对应电芯成本 2.2 元/Wh 是液态的 7 倍；降到 50 万以下才可能商业化"
+  },
+  {
+   "n": "核电运营",
+   "theme": "核电",
+   "score": 56,
+   "who": [
+    "中国核电",
+    "中国广核"
+   ],
+   "tradable": true,
+   "note": "双寡头，看核准机组数"
+  },
+  {
+   "n": "半导体设备",
+   "theme": "半导体设备",
+   "score": 52,
+   "who": [
+    "北方华创",
+    "中微公司",
+    "拓荆科技",
+    "盛美上海",
+    "华海清科",
+    "中科飞测",
+    "长川科技"
+   ],
+   "tradable": true,
+   "note": "卖铲子环节，国产替代率仍低，11 月招标密集但单笔金额小"
+  },
+  {
+   "n": "铜箔（HVLP）",
+   "theme": "PCB/覆铜板",
+   "score": 50,
+   "who": [
+    "铜冠铜箔"
+   ],
+   "tradable": true,
+   "note": "高频高速板要用 HVLP 低轮廓铜箔，认证周期长"
+  }
+ ]
+}

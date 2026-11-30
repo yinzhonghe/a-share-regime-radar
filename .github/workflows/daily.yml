@@ -1,0 +1,63 @@
+name: Daily A-share regime report
+
+on:
+  schedule:
+    # 07:00 UTC = 15:00 Asia/Shanghai, Monday-Friday
+    - cron: "0 7 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-a-share-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore market data cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/kline
+            data/commodity
+            data/boards
+          key: market-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            market-cache-${{ runner.os }}-
+
+      - name: Rebuild theme radar and news signals
+        run: python tools/theme.py
+
+      - name: Generate close report and dashboard
+        run: python tools/monitor_v2.py close
+
+      - name: Commit daily outputs
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports data/theme.json data/news_hist.json data/snapshot150.json data/consensus.json data/chain_hist.json dashboard/dashboard.json dashboard/dashboard_data.js
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: daily update $(Get-Date -Format yyyy-MM-dd)"
+            git push
+          } else {
+            Write-Host "No changes to commit"
+          }

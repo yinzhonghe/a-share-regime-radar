@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A股规律监测看板</title>
+<style>
+:root{
+  --bg:#f5f7fa; --bg2:#ffffff; --bg3:#eff3f8; --line:#e1e7f0;
+  --tx:#1b2432; --tx2:#566274; --tx3:#86909f;
+  --brk:#c81e4a; --trap:#d9661f; --warn:#a67c00; --obs:#b08800; --high:#2a7de1; --norm:#7a8494;
+  --up:#d92b57; --down:#0f9d6b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+     padding:16px 20px 40px;max-width:1680px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"SF Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* header */
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;
+       padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:19px;font-weight:600;letter-spacing:.5px}
+h1 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:8px}
+.meta{display:flex;gap:18px;align-items:center;font-size:12px;color:var(--tx2);flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--down);display:inline-block;margin-right:5px;
+     box-shadow:0 0 8px var(--down);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* overview */
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .k{font-size:11px;color:var(--tx3);letter-spacing:.4px;margin-bottom:6px}
+.card .v{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.card .s{font-size:11px;color:var(--tx2);margin-top:3px}
+.card.lv{cursor:pointer;transition:.15s}
+.card.lv:hover{background:var(--bg3);border-color:#c9d2e0}
+.card.lv.on{background:var(--bg3);box-shadow:inset 0 0 0 1px currentColor}
+
+/* layout */
+.main{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+@media(max-width:1180px){.main{grid-template-columns:1fr}.ov{grid-template-columns:repeat(3,1fr)}}
+
+/* toolbar */
+.tb{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--tx2);padding:6px 11px;font-size:12px;cursor:pointer;
+            font-family:inherit;transition:.15s}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--bg3);color:var(--tx)}
+input[type=search]{background:var(--bg2);border:1px solid var(--line);border-radius:8px;color:var(--tx);
+      padding:6px 10px;font-size:12px;width:180px;font-family:inherit;outline:none}
+input[type=search]:focus{border-color:#9bb2d6}
+
+/* table */
+.tbl{background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl-h,.row{display:grid;grid-template-columns:54px 1fr 44px 70px 96px 52px 86px 78px 60px;
+            gap:7px;align-items:center;padding:7px 12px}
+.tbl-h{background:var(--bg3);color:var(--tx3);font-size:11px;letter-spacing:.4px;
+       border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.row{border-bottom:1px solid #eef1f6;font-size:12px;cursor:pointer}
+.row:hover{background:var(--bg3)}
+.row:last-child{border-bottom:0}
+.code{color:var(--tx3);font-size:11px}
+.nm{display:flex;align-items:center;gap:7px;min-width:0}
+.nm b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10px;padding:1px 5px;border-radius:4px;background:#eef1f6;color:var(--tx2);flex:0 0 auto}
+.px{font-weight:600;text-align:right}
+.pos{display:flex;align-items:center;gap:6px}
+.bar{flex:1;height:5px;background:#e6ebf4;border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.bar u{position:absolute;top:-2px;bottom:-2px;width:1px;background:#8b95a680}
+.posv{font-size:11px;color:var(--tx2);width:34px;text-align:right}
+.drift{font-size:11px;text-align:right}
+.drv{font-size:11px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-badge{font-size:11px;padding:2px 7px;border-radius:5px;font-weight:500;text-align:center;white-space:nowrap}
+.corr{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-size:11px}
+.corr b{font-weight:600}
+.vtag{font-size:11px;padding:2px 7px;border-radius:5px;font-weight:600;text-align:center;white-space:nowrap;
+      background:color-mix(in srgb,currentColor 14%,transparent)}
+.vcell{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
+.vwhy{font-size:9px;color:var(--tx3);white-space:nowrap}
+.guide{margin:0 0 10px;padding:8px 12px;background:#f4f7fb;border:1px solid var(--line);
+       border-radius:8px;font-size:11.5px;color:var(--tx2);line-height:1.65}
+.guide b{color:var(--tx1)}
+.concl{margin-top:10px;padding:9px 12px;background:#fff8e8;border:1px solid #f0dfb6;
+       border-radius:8px;font-size:11.5px;color:#7a5a12;line-height:1.65}
+.concl b{color:#5c4308}
+.posnote{margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#f4f7fb;
+         border-left:3px solid #9bb2d6;font-size:12px;color:var(--tx2);line-height:1.65}
+.posnote b{color:var(--tx1)}
+/* 明细弹窗 */
+.modal{position:fixed;inset:0;background:rgba(20,30,50,.42);z-index:90;display:none}
+.modal.on{display:flex;align-items:center;justify-content:center;padding:18px}
+.sheet{width:880px;max-width:95vw;max-height:90vh;overflow:auto;background:var(--bg2);
+       border:1px solid var(--line);border-radius:12px;padding:22px 24px 18px;
+       box-shadow:0 24px 70px rgba(20,30,50,.16)}
+.sheet h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet .sub{color:var(--tx3);font-size:12px;margin:5px 0 14px}
+.sheet .x{position:absolute;right:22px;top:16px;font-size:20px;color:var(--tx3);cursor:pointer;line-height:1}
+.sheet{position:relative}
+.vbox{border-left:3px solid var(--tx3);padding:9px 13px;border-radius:0 8px 8px 0;margin:12px 0 16px;
+      background:#f4f7fb;font-size:13px;line-height:1.65}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--bg3);border-radius:8px;padding:9px 11px}
+.kpi .k{font-size:11px;color:var(--tx3);margin-bottom:3px}
+.kpi .v{font-size:15px;font-weight:600}
+.kpi .n{font-size:10px;color:var(--tx3);margin-top:2px}
+.chartbox{background:var(--bg3);border-radius:8px;padding:10px 12px 6px;margin-bottom:16px}
+.chartbox .lg{display:flex;gap:16px;font-size:11px;color:var(--tx2);margin-bottom:4px}
+.histt{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px}
+.histt th{text-align:left;color:var(--tx3);font-weight:400;font-size:11px;padding:5px 8px;
+          border-bottom:1px solid var(--line)}
+.histt td{padding:6px 8px;border-bottom:1px solid #eef1f6}
+.mech{font-size:12.5px;line-height:1.7;color:var(--tx2);background:#f6f8fb;border-radius:8px;
+      padding:11px 13px;margin-bottom:10px}
+.mech b{color:var(--tx1, #1b2432)}
+
+
+/* side */
+.side{display:flex;flex-direction:column;gap:16px}
+.sec{background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sec h3{font-size:12px;font-weight:600;letter-spacing:.5px;padding:11px 14px;
+        border-bottom:1px solid var(--line);color:var(--tx2);display:flex;justify-content:space-between}
+.sec h3 em{font-style:normal;color:var(--tx3);font-weight:400;font-size:11px}
+.sec .body{padding:8px 10px 12px;max-height:420px;overflow:auto}
+.th{display:grid;grid-template-columns:56px 1fr 50px;gap:7px;align-items:center;
+     padding:5px 6px;font-size:11.5px;border-radius:6px}
+.th:hover{background:var(--bg3)}
+.th .ph{font-size:10px;padding:1px 5px;border-radius:4px;text-align:center;white-space:nowrap}
+.th .tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.th .tv{text-align:right;font-size:11px}
+.th .sg{font-size:9px;margin-left:3px;padding:0 3px;border:1px solid currentColor;border-radius:3px;vertical-align:1px}
+.th.al{background:linear-gradient(90deg,rgba(29,78,216,.07),transparent)}
+.th.al .tn{font-weight:600}
+.cmd{display:grid;grid-template-columns:66px 1fr 50px 50px;gap:6px;align-items:center;
+     padding:4px 4px;font-size:12px;border-radius:6px;cursor:pointer}
+.cmd:hover{background:var(--bg3)}
+.cmd:hover .cn{color:#c81e4a;border-bottom:1px dashed #c81e4a}
+.cmd .cn{color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd .cp{color:var(--tx3);font-size:11px;text-align:right}
+.mbar{height:6px;background:#e6ebf4;border-radius:3px;position:relative;overflow:hidden}
+.mbar i{position:absolute;left:0;top:0;bottom:0}
+.mbar u{position:absolute;top:0;bottom:0;width:2px;background:#00000030;border-radius:1px}
+.cmd .r{text-align:right;font-size:11px}
+.cmd .cc{grid-column:1/-1;font-size:9.5px;color:var(--tx3);margin-top:-1px;
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmrow{display:flex;justify-content:space-between;align-items:center;gap:10px;
+       padding:7px 8px;border-bottom:1px solid #eef1f6;font-size:12px;border-radius:5px}
+.cmrow:hover{background:var(--bg3)}
+.cmrow .cl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmrow .cr{color:var(--tx2);font-size:11px;white-space:nowrap}
+.cmrow .cr b{font-weight:500}
+.etfrow{display:grid;grid-template-columns:1fr 62px 92px;gap:8px;align-items:center;
+        padding:7px 8px;border-bottom:1px solid #eef1f6;font-size:12px}
+.etfrow b{font-weight:500}
+.etfrow .ec{color:var(--tx3);font-size:11px}
+.noneetf{font-size:12px;color:var(--tx3);padding:6px 8px}
+.cons{display:grid;grid-template-columns:1fr 66px 58px;gap:8px;align-items:center;padding:6px 4px;font-size:12px}
+.cons:hover{background:var(--bg3)}
+.cons .g{text-align:right;font-weight:600;font-size:12px}
+.note{padding:10px 14px;color:var(--tx3);font-size:11px;line-height:1.7;border-top:1px solid var(--line)}
+.empty{padding:16px;text-align:center;color:var(--tx3);font-size:12px}
+.spark{width:56px;height:18px;opacity:.5}
+footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--tx3);font-size:11px;line-height:1.8}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#c3ccdb;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+.lk{color:inherit;border-bottom:1px dashed #8d99ad;cursor:pointer}
+.lk:hover{color:#c81e4a;border-bottom-color:#c81e4a}
+.srch{display:flex;flex-direction:column;gap:1px;padding:5px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.srch:hover{background:#f3f6fb}
+.srch b{font-size:11.5px;color:var(--tx1)}
+.srch span{font-size:9.5px;color:var(--tx3)}
+#chq{width:100%;box-sizing:border-box;border:1px solid #d5dce9;border-radius:6px;padding:6px 8px;font-size:11.5px;color:var(--tx1);outline:none;background:#fff;font-family:inherit}
+#chq:focus{border-color:#2a7de1}
+</style>
+</head>
+<body>
+<header>
+  <h1>A股规律监测<span>175 只 · 七类规律 · 位置 + 驱动 + 一致预期 + 相关性</span></h1>
+  <div class="meta">
+    <span><span class="dot"></span><span id="mode">收盘</span></span>
+    <span>数据时间 <b id="ts" class="mono">—</b></span>
+    <span>低位占比 <b id="low" class="mono">—</b></span>
+    <span>刷新 <b id="tick" class="mono">30</b>s</span>
+  </div>
+</header>
+
+<div class="ov" id="ov"></div>
+
+<div class="main">
+  <div>
+    <div class="tb">
+      <div class="seg" id="segLv"></div>
+      <div class="seg" id="segType"></div>
+      <input type="search" id="q" placeholder="代码 / 名称">
+      <span style="color:var(--tx3);font-size:11px" id="cnt"></span>
+    </div>
+    <div class="guide" id="guide"></div>
+    <div class="tbl">
+      <div class="tbl-h">
+        <div data-k="code" onclick="setSort('code')">代码</div><div data-k="name" onclick="setSort('name')">名称</div><div data-k="price" onclick="setSort('price')" style="text-align:right">现价</div>
+        <div data-k="pos" onclick="setSort('pos')">52周位置</div><div data-k="drift" onclick="setSort('drift')">中轴年漂移</div><div data-k="verdict" onclick="setSort('verdict')" style="text-align:center">位置·结论</div>
+        <div data-k="drv" onclick="setSort('drv')">驱动</div><div data-k="corr" onclick="setSort('corr')" style="text-align:right">相关性</div><div data-k="level" onclick="setSort('level')" style="text-align:center">分级</div>
+      </div>
+      <div id="rows"></div>
+    </div>
+    <div class="concl" id="concl"></div>
+  </div>
+
+  <div class="side">
+    <div class="sec">
+      <h3>链条搜索<em>环节 / 公司</em></h3>
+      <div class="body" style="padding:8px 10px 6px">
+        <input type="search" id="chq" placeholder="如 磷化铟、云南锗业" oninput="chSearch()" onkeydown="if(event.key==='Enter'){const f=document.querySelector('#chres .srch'); if(f) f.click();}">
+        <div id="chres" style="max-height:190px;overflow:auto;margin-top:4px"></div>
+      </div>
+      <div class="note">搜环节看它的上下游与分数，搜公司看它在链里有多重。全站出现的公司名都能点。</div>
+    </div>
+    <div class="sec">
+      <h3>全链瓶颈榜<em id="chCnt">跨赛道</em></h3>
+      <div class="body" id="chrank" style="max-height:280px"></div>
+      <div class="note">集中度 35% + 扩产 25% + 缺口 25% + 已涨价 15%，过剩扣 20 分。分越高越容易涨价、股价弹性越大。<b style="cursor:pointer;color:#c81e4a" onclick="openChainRank()">看全部 →</b></div>
+    </div>
+    <div class="sec">
+      <h3>赛道雷达<em id="thCnt"></em></h3>
+      <div class="body" id="themes" style="max-height:520px"></div>
+      <div class="note">看相对沪深300 的 60 周超额与 20 周动量，不看绝对位置。回调中=产业逻辑没坏但在杀估值，等动量转正；早期=刚从底部起、超额转正、动量加速，最佳建仓区。悬停看本质变量。</div>
+    </div>
+    <div class="sec">
+      <h3>全市场周扫描<em id="scanCnt">—</em></h3>
+      <div class="body" id="scanTop" style="max-height:360px"></div>
+      <div class="note">每个交易日核心雷达看 16 条主线；这里每周把东财全部行业+概念板块跑一遍，按同一套 60/20 周超额口径找「还没进核心雷达」的新候选。量价初筛，新闻还要再验 S3/S4。<b style="cursor:pointer;color:#c81e4a" onclick="openScanAll()">看全市场 →</b></div>
+    </div>
+    <div class="sec">
+      <h3>商品驱动<em id="cmdCnt"></em></h3>
+      <div class="body" id="cmds"></div>
+      <div class="note">点任一品种，看对应 A 股个股与 ETF（没有就直接标“没有”）。商品是股价的驱动，不是买卖标的：≥80% 分位＝涨价已兑现，别追；≤25% 且 20 日转正，才回头看对应的股票。条形＝250 日位置，白线＝中位。</div>
+    </div>
+    <div class="sec">
+      <h3>一致预期<em>未来年度 EPS 增速</em></h3>
+      <div class="body" id="cons"></div>
+      <div class="note">⚠ 当年 EPS 相对上年跳增 &gt;50%，次年"回落"属基数效应，不代表预期恶化</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeDetail()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<footer>
+  分级口径：<b style="color:var(--brk)">破位</b> 跌破箱体且区间扩张、中轴仍高；
+  <b style="color:var(--trap)">陷阱</b> 低位且驱动下行（样本外跑输自身基准 2.2pp）；
+  <b style="color:var(--obs)">观察</b> 低位但驱动已转向或未知（仅跑平基准，非买入信号）；
+  <b style="color:var(--warn)">预警</b> 中轴年漂移 &lt;-30%；<b style="color:var(--high)">高位</b> &gt;80% 分位且驱动未转弱。<br>
+  位置·结论：上方小字＝52 周位置，下方色块＝按位置修正后的动作（高位勿追高、破位/陷阱不接、低位等驱动转正）；商品股先看商品价格方向。<br>
+  相关性口径：该股周收益与驱动资产周收益的 52 周 Pearson 相关系数（绿 ≥0.60 / 蓝 0.30-0.60 / 灰 &lt;0.30），
+  箭头为该值相对前 52 周的变化（↑走强 ≥+0.10、↓走弱 ≤-0.10）；商品无公开现货指数的，用对应行业或概念板块作参照。<br>
+  所有分级为规律识别与风险提示，不构成投资建议。
+</footer>
+
+<script src="scan_top.js"></script>
+<script>
+let DATA = null, filterLv = "全部", filterTp = "全部", keyword = "", sortK = "", sortD = 1;
+function setSort(k){ if(sortK===k) sortD=-sortD; else { sortK=k; sortD=1; } renderRows(); }
+
+const LV = [
+  ["全部","全部","#566274"],["破位","破位","#d92b57"],["陷阱","陷阱","#d9661f"],
+  ["预警","预警","#a67c00"],["观察","观察","#b08800"],["高位","高位","#2a7de1"],["正常","正常","#7a8494"]
+];
+const TPS = [["全部","全部"],["T1","商品"],["T2","产业"],["T3","链条"],["T4","业绩"],["T5","事件"],["T6","估值"],["T7","资本"]];
+const CN = {T1:"商品",T2:"产业",T3:"链条",T4:"业绩",T5:"事件",T6:"估值",T7:"资本"};
+
+function pct(v,d=0){ return v===null||v===undefined ? "—" : (v*100).toFixed(d)+"%"; }
+function cls(v){ return v>0 ? "var(--up)" : (v<0 ? "var(--down)" : "var(--tx2)"); }
+
+const TONE = {buy:"#0f9d6b",obs:"#b08800",brk:"#d92b57",trap:"#d92b57",high:"#2a7de1",warn:"#d9661f",norm:"#7a8494"};
+function vtag(s){
+  const v = s.verdict||{};
+  const c = TONE[v.tone]||"#7a8494";
+  return `<div class="vtag" style="color:${c}" title="${(v.why||"").replace(/"/g,"")}">${v.tag||"—"}</div>`;
+}
+
+function spark(closes){
+  if(!closes||closes.length<3) return "";
+  const w=56,h=18,lo=Math.min(...closes),hi=Math.max(...closes),r=(hi-lo)||1;
+  const pts=closes.map((c,i)=>`${(i/(closes.length-1)*w).toFixed(1)},${(h-(c-lo)/r*h).toFixed(1)}`).join(" ");
+  const last = closes[closes.length-1] >= closes[0];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${last?'#d92b57':'#0f9d6b'}" stroke-width="1.2"/></svg>`;
+}
+
+function renderOv(){
+  const st = DATA.stats, total = DATA.total;
+  const mk = DATA.market || {};
+  const idx = (mk.indices||[]).slice(0,3);
+  let h = "";
+  h += `<div class="card"><div class="k">样本 / 失败</div>
+        <div class="v mono">${total}<span style="font-size:12px;color:var(--tx3)"> / ${(DATA.failed||[]).length}</span></div>
+        <div class="s">${DATA.commodities.length} 个商品品种</div></div>`;
+  LV.slice(1).forEach(([k,_,c])=>{
+    h += `<div class="card lv ${filterLv===k?'on':''}" data-lv="${k}" style="color:${c}">
+          <div class="k" style="color:${c}">${k}</div>
+          <div class="v mono">${st[k]||0}</div>
+          <div class="s">${total?((st[k]||0)/total*100).toFixed(0):0}%</div></div>`;
+  });
+  const cs = DATA.corr_summary || {};
+  h += `<div class="card"><div class="k">驱动相关性</div>
+        <div class="v mono">${cs.avg!=null?cs.avg.toFixed(2):"—"}</div>
+        <div class="s">强 ${cs.strong||0} · 走强 ${cs.rising||0}/走弱 ${cs.fading||0}</div></div>`;
+  h += `<div class="card"><div class="k">转债价格中位</div>
+        <div class="v mono">${mk.bond_median??"—"}</div>
+        <div class="s">${mk.bond_n||0} 只 · &lt;110 才进窗口</div></div>`;
+  document.getElementById("ov").innerHTML = h;
+  document.querySelectorAll(".card.lv").forEach(el=>{
+    el.onclick = ()=>{ filterLv = (filterLv===el.dataset.lv?"全部":el.dataset.lv); render(); };
+  });
+}
+
+function renderSeg(){
+  let a="", b="";
+  LV.forEach(([k,l,c])=>{
+    a += `<button class="${filterLv===k?'on':''}" data-lv="${k}" style="${filterLv===k?`color:${c}`:''}">${l}</button>`;
+  });
+  TPS.forEach(([k,l])=>{
+    b += `<button class="${filterTp===k?'on':''}" data-tp="${k}">${l}</button>`;
+  });
+  document.getElementById("segLv").innerHTML = a;
+  document.getElementById("segType").innerHTML = b;
+  document.querySelectorAll("#segLv button").forEach(el=>{ el.onclick=()=>{filterLv=el.dataset.lv;render();}; });
+  document.querySelectorAll("#segType button").forEach(el=>{ el.onclick=()=>{filterTp=el.dataset.tp;render();}; });
+}
+
+function posReason(s){
+  if(s.level==="破位") return "破位";
+  const p=s.pos;
+  if(p!=null && p>=0.80) return "高位 "+(p*100).toFixed(0)+"%";
+  if(p!=null && p<=0.25) return "低位 "+(p*100).toFixed(0)+"%";
+  if(s.level==="预警") return "中轴下移";
+  return "中位 "+(p==null?"—":(p*100).toFixed(0)+"%");
+}
+function posAction(s){
+  const v=s.verdict||{};
+  if(v.tag==="回避" || v.tag==="减仓") return v.tag;
+  if(s.level==="破位") return "不接";
+  if(s.pos!=null && s.pos>=0.80) return "勿追高";
+  if(s.pos!=null && s.pos<=0.25) return v.tag==="可试探" ? "可试探" : "等右侧";
+  return v.tag||"观望";
+}
+function posTone(s){
+  const v=s.verdict||{};
+  if(v.tag==="回避" || v.tag==="减仓") return TONE[v.tone]||"#7a8494";
+  if(s.level==="破位") return TONE.brk;
+  if(s.pos!=null && s.pos>=0.80) return TONE.high;
+  if(s.pos!=null && s.pos<=0.25) return v.tag==="可试探" ? TONE.buy : TONE.obs;
+  return TONE[v.tone]||"#7a8494";
+}
+function posSentence(s){
+  const a=posAction(s);
+  if(a==="勿追高") return "这个位置只减不加，等回到区间中位或 20 日动量转正再评估。";
+  if(a==="等右侧") return "低位不等于便宜：等驱动 20 日转正、且股价站上中轴，两个同时成立再小仓试探。";
+  if(a==="不接") return "破位/陷阱不接，反弹到中轴先减。";
+  if(a==="回避") return "不抄底，等驱动转正、价格离开低位区再看。";
+  if(a==="可试探") return "只在低位+驱动转正时小仓试探，跌破区间下沿止损。";
+  if(a==="减仓") return "反弹减仓，不追。";
+  return "等信号，不追。";
+}
+
+function renderRows(){
+  let list = DATA.stocks.slice();  if(filterLv!=="全部") list = list.filter(s=>s.level===filterLv);
+  if(filterTp!=="全部") list = list.filter(s=>s.type===filterTp);
+  if(keyword) list = list.filter(s=>s.name.includes(keyword)||s.code.includes(keyword));
+  const ord = {"破位":0,"陷阱":1,"预警":2,"观察":3,"高位":4,"正常":5};
+  const vord = {"可试探":0,"观望":1,"无信号":2,"减仓":3,"勿追高":4,"回避":5};
+  const cval = s => (s.corr && s.corr.corr!=null) ? s.corr.corr
+                    : ((s.corr_ref && s.corr_ref.corr!=null) ? s.corr_ref.corr : -2);
+  if(sortK){
+    list.sort((a,b)=>{
+      let x, y;
+      if(sortK==="price"){ x=a.price??-1e9; y=b.price??-1e9; }
+      else if(sortK==="pos"){ x=a.pos??-1; y=b.pos??-1; }
+      else if(sortK==="drift"){ x=a.drift??-1e9; y=b.drift??-1e9; }
+      else if(sortK==="corr"){ x=cval(a); y=cval(b); }
+      else if(sortK==="level"){ x=ord[a.level]??9; y=ord[b.level]??9; }
+      else if(sortK==="verdict"){ x=vord[(a.verdict||{}).tag]??9; y=vord[(b.verdict||{}).tag]??9; }
+      else if(sortK==="drv"){ x=(a.driver||{}).name||""; y=(b.driver||{}).name||""; }
+      else if(sortK==="name"){ x=a.name; y=b.name; }
+      else { x=a.code; y=b.code; }
+      return (x>y?1:(x<y?-1:0)) * sortD;
+    });
+  } else {
+    list.sort((a,b)=> (ord[a.level]-ord[b.level]) || ((a.pos??1)-(b.pos??1)));
+  }
+  document.querySelectorAll(".tbl-h > div").forEach(d=>{
+    const k = d.dataset.k;
+    if(!d.dataset.l) d.dataset.l = d.textContent;
+    d.textContent = d.dataset.l + (sortK===k ? (sortD>0?" ▲":" ▼") : "");
+    d.style.cursor = "pointer";
+  });
+  document.getElementById("cnt").textContent = `${list.length} / ${DATA.total} 只`;
+  const nHigh = list.filter(s=>s.pos!=null && s.pos>=0.80).length;
+  const nLow  = list.filter(s=>s.pos!=null && s.pos<=0.25).length;
+  const nRisk = list.filter(s=>s.level==="破位" || s.level==="陷阱").length;
+  const nCmd  = list.filter(s=>s.type==="T1").length;
+  const gd = document.getElementById("guide");
+  if(gd) gd.innerHTML = `读法：<b>上方小字=位置</b>（高位/低位/中部），<b>下方色块=结论</b>（勿追高/等右侧/不接/可试探）。`
+    + `当前 <b>${list.length}</b> 只：80% 分位以上 <b>${nHigh}</b>（只减不加）、低位 <b>${nLow}</b>（等驱动转正，不抄底）、破位/陷阱 <b>${nRisk}</b>（不接；与低位按价格位置有重叠）。`
+    + (nCmd?`其中商品股 <b>${nCmd}</b> 只：先看商品价格方向，商品没转正，股票再低也不接。`:``);
+  const cl = document.getElementById("concl");
+  if(cl) cl.innerHTML = `<b>结论：</b>高位（&gt;80% 分位）一律勿追高；破位/陷阱不接；低位只在「驱动 20 日转正 + 股价站上中轴」两个同时成立时小仓试探。`
+    + (nCmd?`商品股先商品后股票：商品在 80% 分位以上=利好已兑现，不追；商品在 25% 以下且 20 日转正，才回头看股票。`:`商品股同理：商品涨价才跟，商品跌价不抄底。`)
+    + `不构成投资建议。`;
+
+  const lvc = {破位:"--brk",陷阱:"--trap",预警:"--warn",观察:"--obs",高位:"--high",正常:"--norm"};
+  document.getElementById("rows").innerHTML = list.map(s=>{
+    const pos = s.pos===null?0:s.pos*100;
+    const pc = pos<=25 ? "var(--trap)" : (pos>=80 ? "var(--high)" : "#2a7de1");
+    const dv = s.driver||{};
+    const pt = posTone(s), pr = posReason(s), pa = posAction(s);
+    let dtxt = dv.state==="未接入" ? `<span style="color:var(--tx3)">${dv.name}·未接</span>`
+      : (dv.name==="—" ? `<span style="color:var(--tx3)">—</span>`
+      : `${dv.name} <span style="color:${dv.dir>0?'var(--up)':(dv.dir<0?'var(--down)':'var(--tx3)')}">${dv.ret20!=null?(dv.ret20*100).toFixed(1)+"%":"—"}</span>`);
+    const ps = s.corr;
+    let ctxt;
+    if(ps){
+      const c = ps.corr, col = c>=0.6?"#0f9d6b":(c>=0.3?"#2a7de1":"#7a8494");
+      const d = ps.d_corr;
+      const ar = d==null?`<span style="color:#b6bfce;font-size:10px">·</span>`
+        : (d>=0.1?`<span style="color:#0f9d6b;font-size:10px">↑</span>`
+        : (d<=-0.1?`<span style="color:#d92b57;font-size:10px">↓</span>`:`<span style="color:#b6bfce;font-size:10px">·</span>`));
+      ctxt = `<div class="corr" title="${ps.n} 周窗口 · beta ${ps.beta} · t ${ps.t}"><b class="mono" style="color:${col}">${c.toFixed(2)}</b>${ar}</div>`;
+    }else if(s.corr_ref && s.corr_ref.corr!=null){
+      ctxt = `<div class="corr" title="行业参照，非驱动"><b class="mono" style="color:#7a8494;font-size:11px">参 ${s.corr_ref.corr.toFixed(2)}</b></div>`;
+    }else{
+      ctxt = `<div class="corr"><b class="mono" style="color:var(--tx3)">—</b></div>`;
+    }
+    return `<div class="row" onclick="openDetail('${s.code}')">
+      <div class="code mono">${s.code}</div>
+      <div class="nm"><b>${s.name}</b><span class="tag">${CN[s.type]}</span>${spark(s.closes)}</div>
+      <div class="px mono">${s.price??"—"}</div>
+      <div class="pos"><div class="bar"><i style="width:${pos}%;background:${pc}"></i><u style="left:50%"></u></div>
+        <span class="posv mono">${pos.toFixed(0)}%</span></div>
+      <div class="drift mono" style="color:${cls(s.drift)}">${s.drift==null?"—":(s.drift>0?"+":"")+(s.drift*100).toFixed(0)+"%"}</div>
+      <div class="vcell" title="${((s.verdict||{}).why||"").replace(/"/g,"")}">
+        <span class="vwhy" style="color:${pt}">${pr}</span>
+        <span class="vtag" style="color:${pt}">${pa}</span>
+      </div>
+      <div class="drv">${dtxt}</div>
+      ${ctxt}
+      <div class="lv-badge" style="color:var(${lvc[s.level]});background:color-mix(in srgb,var(${lvc[s.level]}) 14%,transparent)">${s.level}</div>
+    </div>`;
+  }).join("") || `<div class="empty">无匹配标的</div>`;
+}
+
+// ============ 明细弹窗 ============
+const MECH = {
+T1: "利润对单一商品价格高度敏感：涨价直接抬升售价与毛利，跌价反过来。但周频实测显示商品与股价基本同步（lag≈0），不存在“商品先涨几周、股票后涨”的套利时滞；真正能领先的是季度盈利兑现，而不是价格本身。所以看这类票，商品价格只用来确认方向，不能用来预测时点。",
+T2: "供需与产能周期驱动：涨价、去库、稼动率回升是可观测的先行变量。股价经常在价格数据被确认前就开始反应，属于“预期交易”，等看到涨价公告往往已经走过一段。判断这类票要看的是产能出清进度和库存拐点，不是当期价格。",
+T3: "上下游价差决定利润分配，不是单边价格。上游涨价但下游提不动价，利润反而被挤压，所以必须盯价差。实测也有反例：钢铁股与螺纹、与螺纹-铁矿价差的相关性都在 0.2 以下，说明这类票的股价还由地产需求和产能政策主导，产业链价格解释不了它。",
+T4: "一致预期是主变量：股价领先财报，财报只是结算日。预期上修时股价先动，财报公布若只是符合预期，往往不涨反跌。所以这类票要跟踪的是机构预期的边际变化（上修/下修方向），不是已公布的业绩。",
+T5: "事件与制度驱动：分红、政策、指数纳入、牌照、重组。日历可预期，但结果不可预测，赔率来自事件窗口而不是趋势。位置和估值分位比产业变量更重要。",
+T6: "估值锚与筹码主导：估值分位、股息率、筹码结构决定价格，业绩弹性小。这类票的位置信号比驱动信号更可靠，驱动只作为背景。",
+T7: "资本开支驱动：由下游投资节奏决定，不是商品价格也不是消费需求。AI 算力资本开支拉动 PCB、覆铜板、光器件；电网投资拉动变压器、输配电；晶圆厂扩产拉动设备与耗材。这类票要先看下游 capex 指引和订单，再看板块动量；一旦资本开支见顶，业绩再好看股价也会先跌。",
+};function mechText(s){
+  return MECH[s.type] || "该类型暂无机制说明。";
+}
+
+function curveSVG(a, b){
+  if(!a || a.length<3) return "";
+  const W=820, H=170, pad=8;
+  const na = a.map(v=>v/a[0]*100);
+  const nb = (b && b.length>2) ? b.map(v=>v/b[0]*100) : null;
+  const vals = na.concat(nb||[]);
+  const lo = Math.min(...vals), hi = Math.max(...vals), r = (hi-lo)||1;
+  const X = arr => arr.map((v,i)=>`${(i/(arr.length-1)*(W-2*pad)+pad).toFixed(1)},${(H-pad-((v-lo)/r)*(H-2*pad)).toFixed(1)}`).join(" ");
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:170px;display:block">`;
+  s += `<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#dbe2ee" stroke-width="1"/>`;
+  s += `<line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="#eef2f7" stroke-dasharray="3 4"/>`;
+  if(nb) s += `<polyline points="${X(nb)}" fill="none" stroke="#d97706" stroke-width="1.5" opacity=".9"/>`;
+  s += `<polyline points="${X(na)}" fill="none" stroke="#2563c9" stroke-width="1.8"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+function openDetail(code){
+  const s = DATA.stocks.find(x=>x.code===code);
+  if(!s) return;
+  const v = s.verdict||{}, c = s.corr||{}, dv = s.driver||{}, con = s.cons||{};
+  const col = TONE[v.tone]||"#7a8494";
+  let h = `<div class="x" onclick="closeDetail()">×</div>`;
+  h += `<h2>${s.name} <span class="mono" style="font-size:12px;color:var(--tx3)">${s.code}</span>
+        <span class="tag">${CN[s.type]} · ${s.type_name}</span>
+        <span class="vtag" style="color:${col}">${v.tag}</span></h2>`;
+  h += `<div class="sub">${v.sub||""} · 现价 ${s.price} · 数据截至 ${s.last||""} · 区间 ${s.lo52}–${s.hi52}</div>`;
+  const dpr=posReason(s), dpa=posAction(s), dpt=posTone(s);
+  const dst=s.drift==null?"—":((s.drift>0?"+":"")+(s.drift*100).toFixed(0)+"%");
+  h += `<div class="posnote">位置说明：<b>${dpr}</b> · 中轴年漂移 ${dst} · 52 周区间 ${s.lo52}–${s.hi52}。`
+     + `<b>结论：<span style="color:${dpt}">${dpa}</span></b>${v.tag&&v.tag!==dpa?`（系统操作「${v.tag}」，按位置是「${dpa}」）`:``} —— ${posSentence(s)}</div>`;
+  h += `<div class="vbox" style="border-left-color:${col}">${v.why||""}</div>`;
+  h += `<div class="kpis">
+    <div class="kpi"><div class="k">52 周区间位置</div><div class="v mono">${s.pos==null?"—":(s.pos*100).toFixed(0)+"%"}</div><div class="n">越低越便宜</div></div>
+    <div class="kpi"><div class="k">中轴年漂移</div><div class="v mono" style="color:${cls(s.drift)}">${s.drift==null?"—":((s.drift>0?"+":"")+(s.drift*100).toFixed(0)+"%")}</div><div class="n">区间宽度 ${s.width??"—"} / 中位 ${s.width_med??"—"}</div></div>
+    <div class="kpi"><div class="k">${c.corr!=null?"与驱动相关性":(s.corr_ref?"行业参照相关":"与驱动相关性")}</div>
+      <div class="v mono">${c.corr!=null?c.corr.toFixed(2):((s.corr_ref&&s.corr_ref.corr!=null)?s.corr_ref.corr.toFixed(2):"—")}</div>
+      <div class="n">${c.corr!=null?(`前 52 周 ${c.corr_prev!=null?c.corr_prev:"—"} · ${c.lag_label||"—"}`):(s.corr_ref?(`参照 ${s.corr_ref.nm}，非驱动`):"无历史序列")}</div></div>
+    <div class="kpi"><div class="k">回归 t 值</div><div class="v mono">${s.t??"—"}</div><div class="n">beta ${c.beta??"—"} · 样本 ${c.n??"—"} 周</div></div>
+  </div>`;
+
+  const ch = s.ch;
+  if(ch && ch.kind==="chain"){
+    const node = ((DATA.chain&&DATA.chain.nodes)||[]).find(x=>x.id===ch.id) || {};
+    const bc = ch.sc>=70?"#c81e4a":(ch.sc>=50?"#d9661f":(ch.sc>=30?"#a67c00":"#7a8494"));
+    h += `<div class="mech"><b>它在这条链的哪一环</b> —— <b style="color:${bc}">${ch.n}（${ch.sc} 分）</b>`
+       + (node.cr3!=null?`，前三家 ${(node.cr3*100).toFixed(0)}%、扩产 ${node.cycle} 个月、缺口 ${(node.gap*100).toFixed(0)}%`:"")
+       + `。${ch.note||""}`
+       + ((ch.others&&ch.others.length)?`<br><span style="color:var(--tx3)">它同时也在：${ch.others.map(nl).join("、")}</span>`:"")
+       + `</div>`;
+    if(node.tn>1){
+      h += `<div class="mech" style="color:var(--tx3)">这一环的分数趋势：30 天 ${dlt(node.d30)}、90 天 ${dlt(node.d90)}，已记录 ${node.tn} 天。${node.d30>0?"<b style='color:#c81e4a'>正在变紧</b>，同样的逻辑现在比一个月前更成立。":(node.d30<0?"<b style='color:#1f8a5b'>在变松</b>，紧的逻辑正在缓解。":"")}</div>`;
+    } else {
+      h += `<div class="mech" style="color:var(--tx3)">这一环今天开始记分（第 1 天）；30 天后就能看出它在变紧还是变松。</div>`;
+    }
+    if(ch.direct && ch.direct.length){
+      h += `<div class="mech"><b>直接上游</b> —— ` + ch.direct.slice(0,5).map(x=>
+        `<span class="lk" onclick="openNodeByName('${x.n}')">${x.n}</span> <b class="mono" style="color:${x.sc>=70?'#c81e4a':(x.sc>=50?'#d9661f':'#7a8494')}">${x.sc}</b>${x.tr?"":"（买不到）"}${nodeByName(x.n)?wl(nodeByName(x.n)):""}`).join("<br>") + `</div>`;
+    }
+    if(ch.bind){
+      h += `<div class="mech" style="border-left:3px solid #c81e4a;padding-left:10px"><b>再往上追到底：<span class="lk" onclick="openNodeByName('${ch.bind.n}')">${ch.bind.n}</span> ${ch.bind.sc} 分</b>`
+         + ((ch.hard && ch.hard.n!==ch.bind.n) ? (ch.hard.tr
+              ? `（这条链最硬的是 ${ch.hard.n} ${ch.hard.sc} 分，在它上游 ${ch.hard.d} 层，对它的成本影响已经很小）`
+              : `（真正最硬的是 ${ch.hard.n} ${ch.hard.sc} 分，买不到）`) : "")
+         + ` —— ${ch.bind.note||""}<br><b style="color:#c81e4a">这一环可买：${(ch.bind.who||[]).map(nl).join("、")}</b><br>`
+         + `<span style="color:var(--tx3)">它扩产，钱先落到这一环，不是它自己。</span></div>`;
+      if(ch.near && ch.near.n!==ch.bind.n)
+        h += `<div class="mech" style="color:var(--tx3)">离它最近的紧环是 <b>${ch.near.n} ${ch.near.sc} 分</b>（${(ch.near.who||[]).map(nl).join("、")}）——先看这个，再看上面那条更上游的。</div>`;
+    } else {
+      h += `<div class="mech" style="color:var(--tx3)">它已经是这条链的最上游，没有更上游的供应商；<b>紧不紧就看它自己的分</b>。${ch.hard?`（全链最硬的一环是 ${ch.hard.n} ${ch.hard.sc} 分）`:""}</div>`;
+    }
+  } else if(ch && ch.kind==="na"){
+    h += `<div class="mech"><b>它没有上游瓶颈这回事</b> —— ${ch.g}：${ch.why}</div>`;
+  }
+  const pf = (ch && ch.kind==="chain") ? ((((DATA.chain||{}).profiles||{})[s.name])||{})[ch.id] : null;
+  if(pf){
+    const WC = pf.w>=60?"#c81e4a":(pf.w>=45?"#d9661f":"#7a8494");
+    h += `<div class="mech"><b>它在这一环的分量 ${pf.w}</b> —— 国内份额 <b>${pct0(pf.cn)}</b>、全球 <b>${pct0(pf.gl)}</b>、占公司营收 <b>${pct0(pf.rev)}</b>、占毛利 <b>${pct0(pf.gp)}</b>、不可替代 <b>${pct0(pf.moat)}</b>、长协 <b>${pct0(pf.lock)}</b>`
+      + `<div style="height:6px;background:#e6ebf4;border-radius:3px;margin:6px 0 4px"><span style="display:inline-block;height:6px;width:${Math.min(100,pf.w)}%;background:${WC};border-radius:3px"></span></div>`
+      + `<span style="color:var(--tx3)">涨价 10%（成本不变）大约带来营收 +${(10*pf.rev).toFixed(1)}%、毛利 +${(10*pf.gp).toFixed(1)}%。${pf.note||""}</span></div>`;
+  }
+  const lg = s.drv_closes
+    ? `<span style="color:#2563c9">■ 股价</span><span style="color:#d97706">■ ${dv.name||"驱动"}</span><span>起点统一为 100，线越高涨得越多</span>`
+    : `<span style="color:#2563c9">■ 股价</span><span>它的驱动是业绩预期/事件/估值锚，只有当期快照、没有历史序列，所以只画股价</span>`;
+  h += `<div class="chartbox"><div class="lg">${lg}</div>${curveSVG(s.closes, s.drv_closes)}</div>`;
+  if(s.hist && s.hist.length){
+    const noDrv = (dv.kind==="cons" || dv.kind==="none");
+    if(noDrv){
+      h += `<div class="mech"><b>历史上波动最大的 ${s.hist.length} 周</b> —— 这类票没有驱动序列，改看它当时处在区间什么位置：高位杀跌和低位反弹是两回事</div>`;
+    } else {
+      h += `<div class="mech"><b>历史上波动最大的 ${s.hist.length} 周</b> —— 看当时驱动有没有同向，就知道这次涨跌是“产业推动”还是“个股自身事件”</div>`;
+    }
+    h += `<table class="histt"><thead><tr><th>周</th><th>涨跌</th><th>当时价</th><th>${noDrv?"当时位置":"驱动同期"}</th><th>归因</th></tr></thead><tbody>`;
+    s.hist.forEach(x=>{
+      const pz = x.pos==null?null:x.pos;
+      const zn = pz==null?"—":(pz<=0.25?"低位区":(pz>=0.80?"高位区":"中部"));
+      const zc = pz==null?"var(--tx3)":(pz<=0.25?"var(--trap)":(pz>=0.80?"var(--high)":"#2a7de1"));
+      h += `<tr><td class="mono">${x.d}</td>
+        <td class="mono" style="color:${x.pct>0?'var(--up)':'var(--down)'}">${(x.pct*100).toFixed(1)}%</td>
+        <td class="mono">${x.px}</td>
+        ${noDrv
+          ? `<td class="mono" style="color:${zc}">${pz==null?"—":(pz*100).toFixed(0)+"%"}</td><td style="color:var(--tx2)">${zn}${x.pct>0?"反弹":"回落"}</td>`
+          : `<td class="mono" style="color:${x.drv==null?'var(--tx3)':(x.drv>0?'var(--up)':'var(--down)')}">${x.drv==null?"—":(x.drv*100).toFixed(1)+"%"}</td><td style="color:var(--tx2)">${x.note}</td>`}
+        </tr>`;
+    });
+    h += `</tbody></table>`;
+  }
+  const e = s.explain || {};
+  h += `<div class="mech"><b>这类规律在它身上成不成立</b> —— ${e.fit||mechText(s)}</div>`;
+  h += `<div class="mech"><b>它自己的历史账本</b> —— ${e.own||"—"}</div>`;
+  if(e.rhythm) h += `<div class="mech"><b>它的历史节奏</b> —— ${e.rhythm}</div>`;
+  if(s.type==="T1"){
+    const dp = dv.pos250!=null?(dv.pos250*100).toFixed(0)+"%":"—";
+    const dr = dv.ret20!=null?(dv.ret20*100).toFixed(1)+"%":"—";
+    const down = dv.dir<0 || (dv.ret20!=null && dv.ret20<0);
+    let cadv;
+    if(dv.pos250!=null && dv.pos250>=0.80) cadv="商品已在高位，涨价利好基本兑现，股票再热也不追";
+    else if(dv.pos250!=null && dv.pos250<=0.25) cadv=down ? "商品还在低位下行，股票再便宜也不接" : "商品刚从低位转正，股票可跟，但要等股价站上中轴";
+    else cadv="商品在中位，只跟方向、不猜拐点";
+    h += `<div class="mech" style="border-left:3px solid #c81e4a;padding-left:10px"><b>商品股怎么做</b> —— 先商品、后股票。${dv.name||"驱动商品"} 现在 250 日分位 <b>${dp}</b>、20 日 <b>${dr}</b>（${dv.state||"—"}）：${cadv}。商品 80% 分位以上＝利好已兑现；25% 以下且 20 日转正，才回头看股票。</div>`;
+  }
+  if(e.path && e.path.length){
+    h += `<div class="mech"><b>怎么操作（按它自己的价位）</b></div>`;
+    h += `<ul style="margin:6px 0 12px 18px;padding:0;color:var(--tx2);line-height:1.95;font-size:12.5px">`
+       + e.path.map(r=>`<li><b style="color:var(--tx1)">${r.k}</b> → ${r.v}</li>`).join("") + `</ul>`;
+  }
+  h += `<div class="mech" style="color:var(--tx3)"><b>上位规律背景</b> —— ${mechText(s)}</div>`;
+  if(s.macro && (s.macro.fx || s.macro.rate)){
+    const parts = [];
+    if(s.macro.fx) parts.push(`汇率相关 <b class="mono">${s.macro.fx.corr.toFixed(2)}</b>（美元离岸人民币，正=人民币贬值时同向）`);
+    if(s.macro.rate) parts.push(`利率相关 <b class="mono">${s.macro.rate.corr.toFixed(2)}</b>（30 年国债 ETF，正=随利率下行受益）`);
+    h += `<div class="mech"><b>横切维度</b> —— ${parts.join("；")}。全池实测这两个维度的相关性普遍低于 0.40，只能当背景参考，不足以单独构成一类规律。</div>`;
+  }
+  h += `<div class="mech" style="color:var(--tx3)">当前读数：驱动 ${dv.name||"—"}${dv.price?" "+dv.price:""}，20 日 ${dv.ret20!=null?(dv.ret20*100).toFixed(1)+"%":"—"}，状态 ${dv.state||"—"}；一致预期 ${con.state||"—"}${con.eps_growth!=null?"，EPS 增速 "+(con.eps_growth*100).toFixed(0)+"%":""}${con.org?"，"+con.org+" 家机构":""}。</div>`;
+  h += `<div class="concl"><b>一句话结论：</b>${dpa}。${posSentence(s)}</div>`;
+  h += `<div class="sub" style="margin:14px 0 0">结论基于 2023–2024 拟合、2025–2026 样本外验证：低位信号 8 周超额 +0.90%、胜率 55%；驱动只用于排除，不作为买入理由。不构成投资建议。</div>`;
+  document.getElementById("sheet").innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+}
+function closeDetail(){ document.getElementById("modal").classList.remove("on"); }
+
+// ============ 统一入口：任何地方点个股 / 环节都能进 ============
+function nodeById(id){ return ((DATA.chain&&DATA.chain.nodes)||[]).find(x=>x.id===id)||null; }
+function nodeByName(n){ return ((DATA.chain&&DATA.chain.nodes)||[]).find(x=>x.n===n)||null; }
+function openNodeByName(n){ const x=nodeByName(n); if(x) openNode(x.id); }
+function pct0(v){ return v==null?"—":(v*100).toFixed(0)+"%"; }
+function codeOf(n){
+  const s = (DATA.stocks||[]).find(x=>x.name===n);
+  return s? s.code : ((((DATA.chain||{}).codes||{})[n])||"");
+}
+function nl(n){
+  const known = ((DATA.stocks||[]).some(x=>x.name===n)) || !!(((DATA.chain||{}).name2nodes||{})[n]);
+  if(!known) return n;
+  return `<span class="lk" onclick="event.stopPropagation();openStock('${n}')">${n}</span>`;
+}
+function openStock(name){  const s = (DATA.stocks||[]).find(x=>x.name===name);
+  if(s){ openDetail(s.code); return; }
+  const ids = (((DATA.chain||{}).name2nodes||{})[name])||[];
+  if(!ids.length) return;
+  openStockChain(name, ids);
+}
+function upOf(id){ return ((DATA.chain&&DATA.chain.nodes)||[]).filter(x=>((x.par||[]).includes(id))); }
+function downOf(id){ return (((nodeById(id)||{}).par)||[]).map(nodeById).filter(Boolean); }
+function walk(id, dir, maxd){
+  const seen = {[id]:0}, out = [], q = [[id,0]];
+  while(q.length){
+    const [cur,d] = q.shift();
+    if(d>=maxd) continue;
+    const nxt = dir>0 ? downOf(cur) : upOf(cur);
+    nxt.forEach(y=>{ if(seen[y.id]!=null) return; seen[y.id]=d+1; out.push({x:y,d:d+1}); q.push([y.id,d+1]); });
+  }
+  return out;
+}
+// 一个环节里具体是哪些公司：能买的给 A 股名，买不到的给全球主导者
+function wl(x, max){
+  max = max||3;
+  const tr = !!x.tradable;
+  let list = tr ? (x.a||[]) : (x.who||[]);
+  if(!list.length) list = (x.a||[]).concat(x.who||[]);
+  if(!list.length) return "";
+  const shown = list.slice(0,max).map(n=> tr? nl(n) : n);
+  return ` <span style="color:var(--tx3);font-size:11.5px">· ${shown.join("、")}${list.length>max?` 等 ${list.length} 家`:""}</span>`;
+}
+
+function openStockChain(name, ids){
+  const nds = ids.map(nodeById).filter(Boolean).sort((a,b)=>b.score-a.score);
+  const main = nds[0];
+  const prof = ((((DATA.chain||{}).profiles||{})[name])||{})[main.id] || null;
+  const code = (((DATA.chain||{}).codes||{})[name])||"";
+  const ups = upOf(main.id), dns = downOf(main.id);
+  let h = `<div class="x" onclick="closeDetail()">×</div>`;
+  h += `<h2>${name} <span class="mono" style="font-size:11.5px;color:var(--tx3)">${code||"无代码"}</span><span class="tag">链内标的 · 不在 175 池</span></h2>`;
+  h += `<div class="sub">它没有进日常监测池，所以这里没有价位和技术面读数；这一页只回答一件事：<b>它在这条链里有多重</b>。</div>`;
+
+  const bc = main.score>=70?"#c81e4a":(main.score>=50?"#d9661f":(main.score>=30?"#a67c00":"#7a8494"));
+  h += `<div class="mech"><b>它在哪一环</b> —— <span class="lk" onclick="openNode('${main.id}')">${main.n}</span> <b style="color:${bc}">${main.score} 分</b>（${main.theme_label}）`
+     + (main.cr3!=null?`；这一环前三家占 ${pct0(main.cr3)}、扩产要 ${main.cycle} 个月、缺口 ${pct0(main.gap)}`:"") + `。`
+     + (nds.length>1?`<br><span style="color:var(--tx3)">它同时也在：${nds.slice(1).map(x=>`<span class="lk" onclick="openNode('${x.id}')">${x.n}</span>`).join("、")}</span>`:"")
+     + `</div>`;
+
+  if(!prof){
+    h += `<div class="mech" style="color:var(--tx3)"><b>这一环的公司级分量还没录</b> —— 目前只录了 86 家关键标的的份额与占比。上下游关系是准的，可以先看下面。</div>`;
+  } else {
+    const K = [["国内份额", pct0(prof.cn), "它在这一环的国内市占率"], ["全球份额", pct0(prof.gl), "放到全球看有多大"],
+               ["占公司营收", pct0(prof.rev), "这一环是它的主业还是副业"], ["占公司毛利", pct0(prof.gp), "涨价时利润弹性从这来"],
+               ["不可替代性", pct0(prof.moat), "认证/储量/独家工艺的壁垒"], ["长协锁定", pct0(prof.lock), "客户有没有被长约绑住"]];
+    h += `<div class="mech"><b>分量：六个维度</b> —— 前两个看它在这一环的地位，中间两个看这一环对它的重要程度，后两个看别人换不换得掉它。</div>`;
+    h += `<div class="kpis" style="grid-template-columns:repeat(3,1fr)">`;
+    K.forEach(k=>{ h += `<div class="kpi"><div class="k">${k[0]}</div><div class="v mono" style="font-size:19px">${k[1]}</div><div class="n">${k[2]}</div></div>`; });
+    h += `</div>`;
+
+    const WC = prof.w>=60?"#c81e4a":(prof.w>=45?"#d9661f":"#7a8494");
+    h += `<div class="mech"><b>分量分 ${prof.w}</b> <span style="color:var(--tx3)">= 国内份额 25% + 全球 15% + 营收占比 15% + 毛利占比 10% + 不可替代 20% + 长协 15%</span>
+      <div style="height:8px;background:#e6ebf4;border-radius:4px;margin:7px 0 5px"><span style="display:inline-block;height:8px;width:${Math.min(100,prof.w)}%;background:${WC};border-radius:4px"></span></div>
+      <span style="color:var(--tx3)">分量 ≠ 瓶颈。环节分是"这一环紧不紧"，分量分是"这家公司在这一环里占多少"。两个都高才是最好的组合。</span></div>`;
+
+    h += `<div class="mech"><b>把它放进数字里</b> —— 假设这一环产品涨价 10%、成本不变：公司营收约 <b class="mono">+${(10*prof.rev).toFixed(1)}%</b>、整体毛利约 <b class="mono" style="color:#c81e4a">+${(10*prof.gp).toFixed(1)}%</b>（因为这块占它毛利 ${pct0(prof.gp)}）。`
+      + `${prof.rev<0.25?"<br><span style='color:var(--tx3)'>注意：这块占比不高，环节再紧，对它的报表也只是“锦上添花”，别按纯标的的弹性去算。</span>":""}</div>`;
+
+    let vd = "";
+    if(prof.w>=60) vd = "分量重，环节一紧它就是最直接的受益者";
+    else if(prof.w>=45) vd = "分量中等，受益确定但弹性打折";
+    else vd = "分量偏轻，环节紧了它未必吃得下";
+    if(prof.gl<0.10 && prof.cn>=0.30) vd += "；全球份额小、国内稀缺性强，走的是国产替代逻辑，不是全球定价权";
+    if(prof.lock>=0.70 && prof.rev<0.30) vd += "；长协已经把未来几年的量锁住，但也意味着短期没有额外涨价空间";
+    h += `<div class="mech" style="border-left:3px solid ${WC};padding-left:10px"><b>一句话</b> —— ${vd}。</div>`;
+    if(prof.note) h += `<div class="mech" style="color:var(--tx2)"><b>事实</b> —— ${prof.note}</div>`;
+  }
+
+  if(ups.length){
+    h += `<div class="mech"><b>上游（谁供给它）</b> —— ` + ups.map(x=>`<span class="lk" onclick="openNode('${x.id}')">${x.n}</span> <b class="mono" style="color:${x.score>=70?'#c81e4a':(x.score>=50?'#d9661f':'#7a8494')}">${x.score}</b>${wl(x)}`).join("<br>") + `</div>`;
+  } else {
+    h += `<div class="mech"><b>上游（谁供给它）</b> —— 没有。它自己就是这条链的最上游，<b>它涨价，下游只能接受</b>。</div>`;
+  }
+  const u2 = walk(main.id,-1,3), d2 = walk(main.id,1,3);
+  if(u2.length>1) h += `<div class="mech" style="color:var(--tx3)"><b style="color:var(--tx3)">再往上追</b> —— ` + u2.map(o=>`${o.d}层 <span class="lk" onclick="openNode('${o.x.id}')">${o.x.n}</span> ${o.x.score}${wl(o.x,3)}`).join("<br>") + `</div>`;
+  h += `<div class="mech"><b>下游（它供给谁）</b> —— ` + (dns.length?dns.map(x=>`<span class="lk" onclick="openNode('${x.id}')">${x.n}</span> <b class="mono" style="color:${x.score>=70?'#c81e4a':(x.score>=50?'#d9661f':'#7a8494')}">${x.score}</b>${wl(x)}`).join("<br>"):"没有下游记录") + `</div>`;
+  if(d2.length>1) h += `<div class="mech" style="color:var(--tx3)"><b style="color:var(--tx3)">再往下传</b> —— ` + d2.filter(o=>o.d>1).map(o=>`${o.d}层 <span class="lk" onclick="openNode('${o.x.id}')">${o.x.n}</span> ${o.x.score}${wl(o.x,3)}`).join("<br>") + `</div>`;
+
+  const peers = (main.a&&main.a.length?main.a:main.who).filter(x=>x!==name);
+  if(peers.length){
+    h += `<div class="mech" style="color:var(--tx2)"><b>这一环还有谁</b> —— `;
+    h += peers.map(x=>{
+      const pp = (((DATA.chain||{}).profiles||{})[x]||{})[main.id];
+      return `<span class="lk" onclick="openStock('${x}')">${x}</span>${pp?`（分量 ${pp.w}）`:""}`;
+    }).join("、");
+    h += `</div>`;
+  }
+  h += `<div class="sub" style="margin:14px 0 0">分量数据为估算口径，用于同一环节内横向比较，不作投资依据。</div>`;
+  document.getElementById("sheet").innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+}
+
+function openNode(id){
+  const x = nodeById(id);
+  if(!x) return;
+  const ups = upOf(id), dns = downOf(id);
+  const bc = x.score>=70?"#c81e4a":(x.score>=50?"#d9661f":(x.score>=30?"#a67c00":"#7a8494"));
+  let h = `<div class="x" onclick="closeDetail()">×</div>`;
+  h += `<h2>${x.n} <b class="mono" style="color:${bc}">${x.score}</b> 分<span class="tag">${x.theme_label}${x.tradable?"":" · 买不到"}</span></h2>`;
+  h += `<div class="sub">分数 = 集中度 35% + 扩产周期 25% + 缺口 25% + 已涨价 15%，缺口为负（过剩）扣 20 分。</div>`;
+  h += `<div class="kpis">
+    <div class="kpi"><div class="k">前三家份额 CR3</div><div class="v mono">${pct0(x.cr3)}</div><div class="n">越高越有定价权</div></div>
+    <div class="kpi"><div class="k">扩产周期</div><div class="v mono">${x.cycle} 个月</div><div class="n">越长越难补缺口</div></div>
+    <div class="kpi"><div class="k">供需缺口</div><div class="v mono" style="color:${x.gap>0?'var(--trap)':'var(--down)'}">${pct0(x.gap)}</div><div class="n">负数=过剩，直接扣分</div></div>
+    <div class="kpi"><div class="k">已涨价</div><div class="v mono">${x.up?"是":"否"}</div><div class="n">已涨=市场已经在反应</div></div>
+  </div>`;
+  if(x.tn>1){
+    h += `<div class="mech" style="color:var(--tx3)">分数趋势：7 天 ${dlt(x.d7)}、30 天 ${dlt(x.d30)}、90 天 ${dlt(x.d90)}，已记录 ${x.tn} 天。</div>`;
+  } else {
+    h += `<div class="mech" style="color:var(--tx3)">这一环今天开始记分（第 1 天），30 天后能看出它在变紧还是变松。</div>`;
+  }
+  h += `<div class="mech"><b>为什么是这个分</b> —— ${x.note||"—"}</div>`;
+  h += `<div class="mech"><b>上游（供给它）</b> —— ` + (ups.length?ups.map(y=>`<span class="lk" onclick="openNode('${y.id}')">${y.n}</span> <b class="mono">${y.score}</b>${wl(y)}`).join("<br>"):"最上游，没有供应商") + `</div>`;
+  h += `<div class="mech"><b>下游（它供给）</b> —— ` + (dns.length?dns.map(y=>`<span class="lk" onclick="openNode('${y.id}')">${y.n}</span> <b class="mono">${y.score}</b>${wl(y)}`).join("<br>"):"最下游，没有记录") + `</div>`;
+  const list = (x.tradable?(x.a||[]):(x.who||[]));
+  if(list.length){
+    h += `<div class="mech"><b>${x.tradable?"这一环 A 股能买的":"这一环 A 股买不到，列的是全球主导者"}</b> —— ${list.map(nl).join("、")}</div>`;
+  }
+  if(x.tradable===false) h += `<div class="mech" style="color:var(--tx3)">买不到的高分环节，作用不是买它，而是判断下游的紧缺还能持续多久；要买就退到它下面那一环。</div>`;
+  h += `<div class="sub" style="margin:14px 0 0">分数与参数为估算口径，用于同一链条内横向比较，不作投资依据。</div>`;
+  document.getElementById("sheet").innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+}
+
+function chSearch(){
+  const q = ((document.getElementById("chq")||{}).value||"").trim();
+  const box = document.getElementById("chres");
+  if(!box) return;
+  if(!q){ box.innerHTML = ""; return; }
+  const ns = ((DATA.chain&&DATA.chain.nodes)||[]).filter(x=>x.n.includes(q)).slice(0,6);
+  const n2n = (DATA.chain&&DATA.chain.name2nodes)||{};
+  const cs = Object.keys(n2n).filter(n=> n.includes(q) || (codeOf(n)||"").includes(q)).slice(0,6);
+  const ts = (DATA.themes||[]).filter(t=>t.name.includes(q) || (t.key||"").includes(q) || (t.rep||[]).some(n=>n.includes(q))).slice(0,3);
+  let h = "";
+  ts.forEach(t=>{ h += `<div class="srch" onclick="openTheme('${t.key}')"><b>${t.name}</b><span>赛道 · ${t.phase||""} · ${t.action||""}</span></div>`; });
+  ns.forEach(x=>{ h += `<div class="srch" onclick="openNode('${x.id}')"><b>${x.n}</b><span>环节 · ${x.score} 分 · ${x.theme_label}</span></div>`; });
+  cs.forEach(n=>{ h += `<div class="srch" onclick="openStock('${n}')"><b>${n}</b><span>公司 · ${((n2n[n]||[]).map(id=>nodeById(id)).filter(Boolean).map(x=>x.n)).join("、")}</span></div>`; });
+  box.innerHTML = h || `<div style="color:var(--tx3);font-size:11px;padding:4px 0">没有匹配“${q}”</div>`;
+}
+
+// 赛道详情：点右侧雷达任意一条打开
+function dlt(v){
+  if(v==null) return `<span style="color:var(--tx3)">—</span>`;
+  if(v>0) return `<span style="color:#c81e4a;font-weight:600">+${v}▲</span>`;
+  if(v<0) return `<span style="color:#1f8a5b;font-weight:600">${v}▼</span>`;
+  return `<span style="color:var(--tx3)">0</span>`;
+}
+
+function renderChainRank(){
+  const box = document.getElementById("chrank");
+  if(!box) return;
+  const all = (DATA.chain && DATA.chain.nodes) || [];
+  const nodes = all.slice().sort((a,b)=>b.score-a.score).slice(0,9);
+  if(!nodes.length){ box.innerHTML = `<div style="color:var(--tx3);font-size:11.5px">未加载</div>`; return; }
+  document.getElementById("chCnt").textContent = all.length + " 环";
+  box.innerHTML = nodes.map(x=>{
+    const c = x.score>=70?"#c81e4a":(x.score>=50?"#d9661f":(x.score>=30?"#a67c00":"#7a8494"));
+    return `<div onclick="openChainRank()" style="display:grid;grid-template-columns:1fr 34px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);cursor:pointer">
+      <div><b style="font-size:11.5px">${x.n}</b> <span style="color:var(--tx3);font-size:9.5px">${x.theme_label}${x.tradable?"":" · 买不到"}</span>
+      <div style="height:4px;background:#e6ebf4;border-radius:2px;margin-top:3px"><i style="display:block;height:4px;width:${Math.min(100,x.score)}%;background:${c};border-radius:2px"></i></div></div>
+      <div class="mono" style="text-align:right;color:${c};font-weight:600">${x.score}<span style="font-size:9px;margin-left:2px">${x.d30>0?"▲":(x.d30<0?"▼":"")}</span></div></div>`;
+  }).join("");
+}
+
+function openChainRank(){
+  const nodes = ((DATA.chain&&DATA.chain.nodes)||[]).slice().sort((a,b)=>b.score-a.score);
+  let h = `<div class="x" onclick="closeDetail()">×</div>`;
+  h += `<h2>全链瓶颈榜 <span class="tag">${nodes.length} 环 · 跨 ${new Set(nodes.map(n=>n.theme)).size} 条链</span></h2>`;
+  h += `<div class="sub">集中度 35% + 扩产周期 25% + 缺口 25% + 已涨价 15%，过剩扣 20 分。分越高，越容易涨价、股价弹性越大。</div>`;
+  h += `<div class="mech"><b>怎么读</b> —— 先看分，再看"买不到"三个字。买不到的高分环节，才是真正卡住整条链的地方，它决定下游的紧缺能持续多久；真要买，只能买它下面那一环。</div>`;
+  h += `<table class="histt" style="table-layout:auto"><thead><tr><th style="white-space:nowrap">环节</th><th style="white-space:nowrap">赛道</th><th style="width:46px;white-space:nowrap">CR3</th><th style="width:52px;white-space:nowrap">扩产</th><th style="width:46px;white-space:nowrap">缺口</th><th style="width:44px;white-space:nowrap">已涨</th><th style="width:56px;white-space:nowrap">30日Δ</th><th style="width:46px;white-space:nowrap">分</th><th style="white-space:nowrap">可买标的</th></tr></thead><tbody>`;
+  nodes.forEach(x=>{
+    const c = x.score>=70?"#c81e4a":(x.score>=50?"#d9661f":(x.score>=30?"#a67c00":"#7a8494"));
+    h += `<tr><td><b>${x.n}</b></td><td style="color:var(--tx3)">${x.theme_label}</td>
+      <td class="mono">${(x.cr3*100).toFixed(0)}%</td><td class="mono">${x.cycle}</td>
+      <td class="mono" style="color:${x.gap>0?'var(--trap)':'var(--down)'}">${(x.gap*100).toFixed(0)}%</td>
+      <td class="mono">${x.up?"✓":"—"}</td>
+      <td class="mono">${dlt(x.d30)}</td>
+      <td class="mono" style="color:${c};font-weight:600">${x.score}</td>
+      <td style="color:${x.tradable?'var(--tx2)':'var(--tx3)'}">${x.tradable?x.a.map(nl).join("、"):("买不到："+x.who.map(nl).join("、"))}</td></tr>`;
+  });
+  h += `</tbody></table>`;
+  document.getElementById("sheet").innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+}
+
+function openTheme(k){
+  const t = (DATA.themes||[]).find(x=>x.key===k);
+  if(!t) return;
+  const nw = t.news||{};
+  const sg = nw.sig||0;
+  const AC = {"蓝":"#1d4ed8","绿":"#0f7d56","黄":"#a67c00","红":"#c81e4a","灰":"#7a8494","白":"#9aa3b2"};
+  const ac = AC[(t.action||"白")[0]]||"#7a8494";
+  const SGC = {4:"#c81e4a",3:"#d9661f",2:"#a67c00",1:"#9aa3b2",0:"#c3cad6","-1":"#7a8494"};
+  const lo=t.lo52, hi=t.hi52, px=t.px;
+  const p25=lo+0.25*(hi-lo), mid=lo+0.5*(hi-lo), p80=lo+0.8*(hi-lo);
+  const stop=Math.max(lo*0.97, px*0.88);
+  let h = `<div class="x" onclick="closeDetail()">×</div>`;
+  h += `<h2>${t.name} <span class="mono" style="font-size:12px;color:var(--tx3)">${t.bk}</span>
+        <span class="tag">${t.phase}</span>
+        <span class="vtag" style="color:${ac}">${t.action}</span>
+        ${t.alert?`<span class="vtag" style="color:#c81e4a">⚡ ${nw.label}</span>`:""}</h2>`;
+  h += `<div class="sub">指数 ${px} · 数据截至 ${t.date} · 52 周区间 ${lo}–${hi} · 三类关系：60 周超额 ${(t.rel60*100).toFixed(0)}%、20 周动量 ${(t.rel20*100).toFixed(0)}%、区间位置 ${(t.pos*100).toFixed(0)}%</div>`;
+  h += `<div class="vbox" style="border-left-color:${ac}"><b>${t.action}</b> —— ${t.action_why}</div>`;
+
+  h += `<div class="kpis">
+    <div class="kpi"><div class="k">60 周超额（vs 沪深300）</div><div class="v mono" style="color:${t.rel60>0?'var(--up)':'var(--down)'}">${(t.rel60*100).toFixed(0)}%</div><div class="n">相对强度，>10% 说明资金在系统性偏配</div></div>
+    <div class="kpi"><div class="k">20 周动量</div><div class="v mono" style="color:${t.rel20>0?'var(--up)':'var(--down)'}">${(t.rel20*100).toFixed(0)}%</div><div class="n">加速度 ${(t.acc*100).toFixed(0)}%，转正就是二次上车信号</div></div>
+    <div class="kpi"><div class="k">52 周位置</div><div class="v mono">${(t.pos*100).toFixed(0)}%</div><div class="n">≤45% 才算“还没被大众发现”</div></div>
+    <div class="kpi"><div class="k">资金扩散</div><div class="v mono">${t.amt_ratio==null?"—":t.amt_ratio}</div><div class="n">近 4 周成交额 / 前 12 周，>1.5 有新钱进场</div></div>
+  </div>`;
+
+  if(sg>=2 || nw.what){
+    h += `<div class="mech"><b>新闻面：${nw.label}${nw.cred?`（可信度 ${nw.cred}/100）`:""}${nw.first?" · <span style='color:#c81e4a'>首次出现</span>":""}</b> —— ${nw.what||"无变化"}</div>`;
+    if(nw.type) h += `<div class="mech" style="color:var(--tx3)">信号类型：${{capex:"下游资本开支（最早，领先 6–12 月）",order:"订单/中标/长协（最优，领先 3–9 月）",price:"价格/涨价（最硬但滞后，0–3 月）",capacity:"产能/交期/售罄（3–6 月）",policy:"政策/管制（传导快，持续性看后续）",tech:"技术/送检（12–24 月，假启动率最高）"}[nw.type]||nw.type}</div>`;
+  }
+
+  h += `<div class="mech"><b>它在这条链的哪一环</b> —— ${(t.chain||[]).map((c,i)=>i===t.here?`<b style="color:${ac}">【${c}】</b>`:c).join(" → ")}。${t.lead_text}</div>`;
+
+  if((t.supply||[]).length){
+    h += `<div class="mech"><b>继续往上追：哪一环最紧</b> —— 沿链条往上拆四环，按「集中度 35% + 扩产周期 25% + 缺口 25% + 已涨价 15%」打分，过剩（缺口为负）扣 20 分。分越高，涨价和股价弹性越大</div>`;
+    h += `<table class="histt"><thead><tr><th>环节</th><th style="width:46px">CR3</th><th style="width:52px">扩产(月)</th><th style="width:46px">缺口</th><th style="width:40px">已涨</th><th style="width:88px">瓶颈分</th><th>代表标的</th></tr></thead><tbody>`;
+    (t.supply||[]).forEach(r=>{
+      const c = r.score>=70?"#c81e4a":(r.score>=50?"#d9661f":(r.score>=30?"#a67c00":"#7a8494"));
+      const me = r.tier===0;
+      h += `<tr style="${me?'background:var(--bg3)':''}">
+        <td><b>${r.n}</b>${me?'<span style="font-size:9px;color:var(--tx3)"> 本条</span>':''}</td>
+        <td class="mono">${(r.cr3*100).toFixed(0)}%</td>
+        <td class="mono">${r.cycle}</td>
+        <td class="mono" style="color:${r.gap>0?'var(--trap)':'var(--down)'}">${(r.gap*100).toFixed(0)}%</td>
+        <td class="mono">${r.up?"✓":"—"}</td>
+        <td><div style="display:flex;align-items:center;gap:5px"><span class="mono" style="color:${c};font-weight:600">${r.score}</span><div style="width:50px;height:6px;background:#e6ebf4;border-radius:3px;overflow:hidden"><i style="display:block;height:6px;width:${Math.min(100,r.score)}%;background:${c}"></i></div></div></td>
+        <td style="color:var(--tx2)">${(r.who||[]).map(nl).join("、")}</td>
+      </tr>`;
+    });
+    h += `</tbody></table>`;
+    const tp = t.top_bottle, hb = t.hard_bottle;
+    if(hb && (!tp || hb.n!==tp.n) && hb.score>=(tp?tp.score+8:0))
+      h += `<div class="mech" style="color:var(--tx3)"><b>真正最硬的一环是 ${hb.n}（${hb.score} 分）</b> —— ${hb.note}<br>这一环买不到（${(hb.who||[]).map(nl).join("、")}），所以退一步买下面的替代。</div>`;
+    if(tp) h += `<div class="mech" style="border-left:3px solid #c81e4a;padding-left:10px"><b>可交易里最紧的一环：${tp.n}（${tp.score} 分）</b> —— ${tp.note}<br><b style="color:#c81e4a">可交易的：${(tp.who||[]).map(nl).join("、")}</b>`
+      + ((t.top_trend&&t.top_trend.n>1)?`<br><span style="color:var(--tx3)">这一环的分数趋势：30 天 ${dlt(t.top_trend.d30)}、90 天 ${dlt(t.top_trend.d90)}（已记录 ${t.top_trend.n} 天）</span>`:"")
+      + `<br><span style="color:var(--tx3)">这就是"追到源头"的答案：不是买最下游的龙头，而是买这一环。下游扩产越猛，它越紧。</span></div>`;
+  }
+
+  if(t.etf){
+    h += `<div class="mech"><b>场内工具（不想选股就用它）</b><br>
+      <b class="mono" style="font-size:14px">${t.etf[0]}</b> ${t.etf[1]} —— ${t.etf[2]}<br>
+      <span style="color:var(--tx3)">用法：${(t.phase==="退潮"||t.phase==="无信号")
+        ? "只观察不动手 —— 现在买是逆势，等 20 周动量与 60 周超额双双转正再进"
+        : (sg>=3&&t.pos<0.5
+            ? `现价先买 1/3，动量转正再补 1/3，跌破 ${stop.toFixed(2)}（约 -12%）先出来`
+            : "等信号明确再动，不在下跌中途接")}</span></div>`;
+  }
+
+  if((t.pick||[]).length){
+    h += `<div class="mech"><b>重点标的（按这条链的位置分的，不是按市值排的）</b></div>`;
+    h += `<table class="histt"><thead><tr><th style="width:96px">标的</th><th>为什么选它</th></tr></thead><tbody>`;
+    t.pick.forEach(p=>{ h += `<tr><td><b>${nl(p[0])}</b></td><td style="color:var(--tx2)">${p[1]}</td></tr>`; });
+    h += `</tbody></table>`;
+  }
+
+  h += `<div class="mech"><b>按它自己的价位怎么走</b></div>`;
+  h += `<ul style="margin:6px 0 12px 18px;padding:0;color:var(--tx2);line-height:1.95;font-size:12.5px">
+    <li><b style="color:var(--tx1)">25% 分位 ${p25.toFixed(2)}</b> → 跌到这里才算便宜，之前都不算低位</li>
+    <li><b style="color:var(--tx1)">中轴 ${mid.toFixed(2)}</b> → 站不上中轴就是反弹，不是反转</li>
+    <li><b style="color:var(--tx1)">80% 分位 ${p80.toFixed(2)}</b> → 到这里只减不加</li>
+    <li><b style="color:var(--tx1)">止损参考 ${stop.toFixed(2)}</b> → 跌破说明这轮逻辑被否，先出来</li>
+  </ul>`;
+
+  h += `<div class="mech"><b>它的本质变量</b> —— ${t.ess}<br><b>盯这些词</b> —— ${(t.watch||[]).join("、")}<br><b>代表标的</b> —— ${(t.rep||[]).map(nl).join("、")}</div>`;
+  h += `<div class="mech" style="color:var(--tx3)"><b>为什么这个阶段</b> —— ${t.why}</div>`;
+  h += `<div class="sub" style="margin:14px 0 0">分级口径：S4 纪录 / S3 事实 / S2 预期 / S1 叙事（不计分）；只有 S3 以上才构成信号。历史样本：锂电 2020、光模块 2023、算力租赁 2023（反例）、稀土 2025、机器人 2026、固态电池（反例）。不构成投资建议。</div>`;
+  document.getElementById("sheet").innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+}
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDetail(); });
+// 支持 index.html?code=603986 直接打开某只票的明细
+window.addEventListener("load", ()=>{
+  const sp = new URLSearchParams(location.search||"");
+  if(sp.get("sort")){ sortK = sp.get("sort"); sortD = sp.get("dir")==="desc"?-1:1; renderRows(); }
+  setTimeout(()=>{
+    const m = (location.search||"").match(/code=(\d{6})/);
+    if(m) openDetail(m[1]);
+    const tm = sp.get("theme");
+    if(tm) openTheme(tm);
+    if(sp.get("rank")) openChainRank();
+    const sn = sp.get("stock");
+    if(sn){ try{ openStock(sn); }catch(e){ document.getElementById("sheet").innerHTML = `<div style="padding:40px;color:#c81e4a;font-size:13px">打开失败：${e.message}</div>`; document.getElementById("modal").classList.add("on"); } }
+    const nd = sp.get("node");
+    if(nd) openNode(nd);
+    const ck = sp.get("cmd");
+    if(ck) openCommodity(ck);
+    const sc = sp.get("scan");
+    if(sc){ if(sc==="all") openScanAll(); else ensureScan(()=>openScan(sc)); }
+    const q = sp.get("q");
+    if(q){ const inp=document.getElementById("chq"); if(inp){ inp.value=q; chSearch(); } }
+  }, 700);
+});
+
+// 商品 → 个股 / ETF 对照：只做产业对应，不改变原有驱动计算
+const CMAP = {
+"焦炭":{st:[["美锦能源","000723"],["陕西黑猫","601015"],["金能科技","603113"],["山西焦化","600740"]],etf:[["煤炭ETF","515220","行业ETF"]],enote:"没有焦炭商品 ETF，煤炭ETF 是行业暴露。"},
+"焦煤":{st:[["山西焦煤","000983"],["平煤股份","601666"]],etf:[["煤炭ETF","515220","行业ETF"]],enote:"没有焦煤商品 ETF，煤炭ETF 是行业暴露。"},
+"烧碱":{st:[["氯碱化工","600618"],["中泰化学","002092"],["滨化股份","601678"],["湖北宜化","000422"]],etf:[["化工ETF","516020","行业ETF"]],enote:"没有烧碱商品 ETF，化工ETF 是行业暴露。"},
+"棉花":{st:[["新农开发","600359"],["冠农股份","600251"],["华孚时尚","002042"],["鲁泰A","000726"]],etf:[["农业ETF","159825","行业ETF"]],enote:"没有棉花商品 ETF，农业ETF 是行业暴露。"},
+"螺纹钢":{st:[["鞍钢股份","000898"],["南钢股份","600282"]],etf:[["钢铁ETF","515210","行业ETF"]],enote:"没有螺纹钢商品 ETF，钢铁ETF 是行业暴露。"},
+"沪镍":{st:[["格林美","002340"],["盛屯矿业","600711"]],etf:[["有色金属ETF","512400","行业ETF"],["稀有金属ETF","562800","行业ETF"]],enote:"没有沪镍单品种 ETF，下面是有色/稀有金属行业 ETF。"},
+"尿素":{st:[["四川美丰","000731"],["湖北宜化","000422"],["云天化","600096"]],etf:[["化工ETF","516020","行业ETF"]],enote:"没有尿素商品 ETF，化工ETF 是行业暴露。"},
+"热卷":{st:[["宝钢股份","600019"],["华菱钢铁","000932"],["鞍钢股份","000898"],["南钢股份","600282"]],etf:[["钢铁ETF","515210","行业ETF"]],enote:"没有热卷商品 ETF，钢铁ETF 是行业暴露。"},
+"玻璃":{st:[["南玻A","000012"],["金晶科技","600586"],["耀皮玻璃","600819"]],etf:[["建材ETF","159745","行业ETF"]],enote:"没有玻璃商品 ETF，建材ETF 是行业暴露。"},
+"生猪":{st:[["新希望","000876"],["唐人神","002567"],["巨星农牧","603477"]],etf:[["养殖ETF","159865","行业ETF"],["农业ETF","159825","行业ETF"]],enote:"没有生猪商品 ETF，下面是养殖/农业行业 ETF。"},
+"白糖":{st:[["南宁糖业","000911"],["粤桂股份","000833"]],etf:[["农业ETF","159825","行业ETF"]],enote:"没有白糖商品 ETF，农业ETF 是行业暴露。"},
+"豆粕":{st:[["海大集团","002311"],["唐人神","002567"],["金新农","002548"]],etf:[["豆粕ETF","159985","商品ETF"]],enote:""},
+"纯碱":{st:[["远兴能源","000683"],["中盐化工","600328"]],etf:[["化工ETF","516020","行业ETF"]],enote:"没有纯碱商品 ETF，化工ETF 是行业暴露。"},
+"氧化铝":{st:[["中国铝业","601600"],["云铝股份","000807"],["神火股份","000933"],["南山铝业","600219"]],etf:[["有色金属ETF","512400","行业ETF"]],enote:"没有氧化铝商品 ETF，有色金属ETF 是行业暴露。"},
+"铁矿石":{st:[["河钢资源","000923"],["海南矿业","601969"],["金岭矿业","000655"],["宝钢股份","600019"]],etf:[["钢铁ETF","515210","行业ETF"]],enote:"没有铁矿石商品 ETF，钢铁ETF 是行业暴露。"},
+"乙二醇":{st:[["卫星化学","002648"],["华鲁恒升","600426"],["恒力石化","600346"],["东方盛虹","000301"]],etf:[["化工ETF","516020","行业ETF"],["能源化工ETF","159981","商品ETF"]],enote:"没有乙二醇单品种 ETF；能源化工ETF 是能化期货篮子。"},
+"工业硅":{st:[["东岳硅材","300821"],["新安股份","600596"],["鄂尔多斯","600295"]],etf:[["化工ETF","516020","行业ETF"],["光伏ETF","515790","行业ETF"]],enote:"没有工业硅单品种 ETF，下面是化工/光伏行业 ETF。"},
+"沪铅":{st:[["豫光金铅","600531"],["驰宏锌锗","600497"],["中金岭南","000060"],["西部矿业","601168"]],etf:[["有色金属ETF","512400","行业ETF"]],enote:"没有沪铅单品种 ETF，有色金属ETF 是行业暴露。"},
+"PVC":{st:[["中泰化学","002092"],["氯碱化工","600618"],["新疆天业","600075"],["湖北宜化","000422"]],etf:[["化工ETF","516020","行业ETF"]],enote:"没有 PVC 商品 ETF，化工ETF 是行业暴露。"},
+"豆油":{st:[["金龙鱼","300999"],["道道全","002852"],["京粮控股","000505"]],etf:[["农业ETF","159825","行业ETF"]],enote:"没有豆油商品 ETF，农业ETF 是行业暴露。"},
+"碳酸锂":{st:[["永兴材料","002756"],["中矿资源","002738"],["融捷股份","002192"]],etf:[["电池ETF","159755","行业ETF"],["稀有金属ETF","562800","行业ETF"],["新能源车ETF","515030","行业ETF"]],enote:"没有碳酸锂单品种 ETF，下面是电池/稀有金属/新能源车行业 ETF。"},
+"多晶硅":{st:[["特变电工","600089"],["合盛硅业","603260"]],etf:[["光伏ETF","515790","行业ETF"]],enote:"没有多晶硅商品 ETF，光伏ETF 是行业暴露。"},
+"沪金":{st:[["赤峰黄金","600988"],["湖南黄金","002155"],["西部黄金","601069"]],etf:[["黄金ETF","518880","商品ETF"]],enote:""},
+"沪锌":{st:[["驰宏锌锗","600497"],["中金岭南","000060"],["锌业股份","000751"],["西部矿业","601168"]],etf:[["有色金属ETF","512400","行业ETF"]],enote:"没有沪锌单品种 ETF，有色金属ETF 是行业暴露。"},
+"短纤":{st:[["恒力石化","600346"],["荣盛石化","002493"],["桐昆股份","601233"],["新凤鸣","603225"]],etf:[["化工ETF","516020","行业ETF"],["能源化工ETF","159981","商品ETF"]],enote:"没有短纤单品种 ETF；能源化工ETF 是能化期货篮子。"},
+"PTA":{st:[["荣盛石化","002493"],["桐昆股份","601233"],["新凤鸣","603225"]],etf:[["能源化工ETF","159981","商品ETF"],["化工ETF","516020","行业ETF"]],enote:"没有 PTA 单品种 ETF；能源化工ETF 覆盖 PTA 等能化期货。"},
+"鸡蛋":{st:[["晓鸣股份","301275"],["益生股份","002458"],["民和股份","002234"],["圣农发展","002299"]],etf:[["养殖ETF","159865","行业ETF"],["农业ETF","159825","行业ETF"]],enote:"没有鸡蛋商品 ETF，下面是养殖/农业行业 ETF。"},
+"沪铝":{st:[["神火股份","000933"],["天山铝业","002532"]],etf:[["有色金属ETF","512400","行业ETF"]],enote:"没有沪铝单品种 ETF，有色金属ETF 是行业暴露。"},
+"棕榈油":{st:[["金龙鱼","300999"],["道道全","002852"],["京粮控股","000505"]],etf:[["农业ETF","159825","行业ETF"]],enote:"没有棕榈油商品 ETF，农业ETF 是行业暴露。"},
+"甲醇":{st:[["华鲁恒升","600426"],["宝丰能源","600989"],["兖矿能源","600188"],["新奥股份","600803"]],etf:[["能源化工ETF","159981","商品ETF"],["化工ETF","516020","行业ETF"]],enote:"没有甲醇单品种 ETF；能源化工ETF 覆盖甲醇等能化期货。"},
+"沪银":{st:[["盛达资源","000603"],["兴业银锡","000426"],["金贵银业","002716"],["豫光金铅","600531"]],etf:[["白银LOF","161226","LOF（期货）"]],enote:"没有纯白银 ETF，下面是白银期货 LOF。"},
+"聚乙烯":{st:[["卫星化学","002648"],["大庆华科","000985"],["齐翔腾达","002408"]],etf:[["化工ETF","516020","行业ETF"]],enote:"没有聚乙烯商品 ETF，化工ETF 是行业暴露。"},
+"沪铜":{st:[["云南铜业","000878"],["金诚信","603979"],["白银有色","601212"]],etf:[["有色金属ETF","512400","行业ETF"]],enote:"没有沪铜单品种 ETF，有色金属ETF 是行业暴露。"},
+"沪锡":{st:[["锡业股份","000960"],["华锡有色","600301"],["兴业银锡","000426"]],etf:[["有色金属ETF","512400","行业ETF"],["稀有金属ETF","562800","行业ETF"]],enote:"没有沪锡单品种 ETF，下面是有色/稀有金属行业 ETF。"},
+"聚丙烯":{st:[["东华能源","002221"],["卫星化学","002648"],["恒力石化","600346"],["茂化实华","000637"]],etf:[["化工ETF","516020","行业ETF"]],enote:"没有聚丙烯商品 ETF，化工ETF 是行业暴露。"},
+"原油":{st:[["中海油服","601808"],["海油工程","600583"],["广汇能源","600256"]],etf:[["原油LOF（易方达）","161129","LOF（QDII）"],["原油LOF（南方）","501018","LOF（QDII）"],["能源ETF","159930","行业ETF"]],enote:"没有纯原油 ETF，下面是原油 QDII-LOF 与能源行业 ETF。"},
+"纯苯":{st:[["华鲁恒升","600426"],["恒力石化","600346"],["荣盛石化","002493"],["齐翔腾达","002408"]],etf:[["化工ETF","516020","行业ETF"],["能源化工ETF","159981","商品ETF"]],enote:"没有纯苯单品种 ETF；能源化工ETF 是能化期货篮子。"}
+};
+
+function quoteUrl(c){
+  if(!c) return "";
+  const p = c[0]==="6" ? "sh" : ((c[0]==="0"||c[0]==="3") ? "sz" : "");
+  return p ? `https://quote.eastmoney.com/${p}${c}.html` : "";
+}
+
+function openCommodity(key){
+  const c=(DATA.commodities||[]).find(x=>x.key===key);
+  if(!c) return;
+  const p=c.pos250!=null?c.pos250*100:50;
+  const r20=c.ret20==null?0:c.ret20;
+  const r60=c.ret60==null?0:c.ret60;
+  const band=p>=80?"高位":(p<=25?"低位":"中位");
+  let adv,lvl;
+  if(p>=80){ adv="不追，等回中位"; lvl="商品在 80% 分位以上，涨价利好基本兑现；对应股票和 ETF 都不追。"; }
+  else if(p<=25){ adv=r20>0?"低位转强，可跟":"低位未见底，等转正"; lvl=r20>0?"商品刚从低位转正，才值得回头看股票；仍要等股价站上中轴。":"商品还在低位下行，股票再便宜也不接。"; }
+  else { adv=r20>0?"中位向上，跟方向":"中位向下，不接"; lvl=r20>0?"商品在中位向上，只跟方向，不猜拐点。":"商品在中位向下，不接。"; }
+  const ac=p>=80?"#2a7de1":(p<=25?(r20>0?"#0f9d6b":"#d9661f"):(r20>0?"#0f9d6b":"#7a8494"));
+  const cm=CMAP[c.name]||{st:[],etf:[],enote:""};
+  const st=[], seen={};
+  (DATA.stocks||[]).forEach(s=>{
+    const dv=s.driver||{};
+    if(s.type==="T1" && dv.kind==="commodity" && dv.name===c.name){
+      st.push({n:s.name,c:s.code,s:s,direct:true}); seen[s.code]=1;
+    }
+  });
+  (cm.st||[]).forEach(([n,code])=>{
+    if(seen[code]) return;
+    const s=(DATA.stocks||[]).find(x=>x.code===code || x.name===n)||null;
+    st.push({n,c:code,s:s,direct:false}); seen[code]=1;
+  });
+  const inPool=st.filter(x=>x.s).length;
+  let h=`<div class="x" onclick="closeDetail()">×</div>`;
+  h+=`<h2>${c.name} <span class="mono" style="font-size:12px;color:var(--tx3)">${c.price??"—"} ${c.unit||""}</span><span class="tag">商品驱动</span></h2>`;
+  h+=`<div class="sub">250 日分位 ${p.toFixed(0)}% · 20 日 ${(r20*100).toFixed(1)}% · 60 日 ${(r60*100).toFixed(1)}% · 数据 ${c.last||"—"}</div>`;
+  h+=`<div class="posnote">位置说明：<b style="color:${ac}">${band} ${p.toFixed(0)}%</b> · 20 日 ${(r20*100).toFixed(1)}%。<b>结论：<span style="color:${ac}">${adv}</span></b> —— ${lvl}</div>`;
+  h+=`<div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi"><div class="k">250 日区间位置</div><div class="v mono" style="color:${ac}">${p.toFixed(0)}%</div><div class="n">${band}；条形越靠右越贵</div></div>
+    <div class="kpi"><div class="k">20 日涨跌</div><div class="v mono" style="color:${cls(r20)}">${(r20*100).toFixed(1)}%</div><div class="n">短期方向</div></div>
+    <div class="kpi"><div class="k">60 日涨跌</div><div class="v mono" style="color:${cls(r60)}">${(r60*100).toFixed(1)}%</div><div class="n">中期方向</div></div>
+  </div>`;
+  h+=`<div class="mech"><b>对应个股（A 股）</b> —— 共 ${st.length} 只，池内 ${inPool} 只；点名字看它的价位与分量。<span style="color:var(--tx3)">「直接驱动」是监测池里就用这个商品做驱动的；「同产业」是补充的代表标的。</span>
+    <div style="margin-top:7px">`;
+  if(st.length){
+    h+=st.map(x=>{
+      const pos=x.s&&x.s.pos!=null?(x.s.pos*100).toFixed(0)+"%":"—";
+      const act=x.s?posAction(x.s):"未在池";
+      const tag=x.direct?"直接驱动":(x.s?"池内·同产业":"同产业·未在池");
+      const qu=quoteUrl(x.c);
+      const click=x.s?` onclick="event.stopPropagation();openDetail('${x.c}')"`:(qu?` onclick="event.stopPropagation();window.open('${qu}','_blank')"`:"");
+      const can=x.s||qu;
+      return `<div class="cmrow"${click} style="${can?"cursor:pointer":""}">
+        <div class="cl"><b class="${can?"lk":""}">${x.n}</b> <span class="mono" style="color:var(--tx3);font-size:11px">${x.c}</span> <span class="tag">${tag}</span></div>
+        <div class="cr">位置 <b class="mono">${pos}</b> · ${act}</div></div>`;
+    }).join("");
+  } else h+=`<div class="noneetf">没有找到对应个股。</div>`;
+  h+=`</div></div>`;
+  h+=`<div class="mech"><b>对应 ETF</b> —— 商品 ETF 直接跟商品，行业 ETF 只是股票暴露，不是商品本身。`;
+  if((cm.etf||[]).length){
+    h+=`<div style="margin-top:6px">`+cm.etf.map(e=>{const qu=quoteUrl(e[1]);return `<div class="etfrow"${qu?` onclick="window.open('${qu}','_blank')"`:``} style="${qu?"cursor:pointer":""}"><b class="${qu?"lk":""}">${e[0]}</b><span class="ec mono">${e[1]}</span><span class="tag">${e[2]}</span></div>`;}).join("")+`</div>`;
+  } else {
+    h+=`<div class="noneetf">没有对应的 ETF。</div>`;
+  }
+  if(cm.enote) h+=`<div style="color:var(--tx3);font-size:11.5px;margin-top:6px">${cm.enote}</div>`;
+  h+=`</div>`;
+  h+=`<div class="concl"><b>怎么做：</b>${adv}。${lvl} 商品只是股票的驱动，不是买卖标的；商品高位时，别用对应股票/ETF去“追涨价”。</div>`;
+  h+=`<div class="sub" style="margin:12px 0 0">个股与 ETF 为产业对应关系，不构成推荐；ETF 代码仅供场内检索。不构成投资建议。</div>`;
+  document.getElementById("sheet").innerHTML=h;
+  document.getElementById("modal").classList.add("on");
+}
+
+function renderCmd(){
+  const cs = DATA.commodities||[];
+  document.getElementById("cmdCnt").textContent = `${cs.length} 个品种`;
+  document.getElementById("cmds").innerHTML = cs.map(c=>{
+    const p = c.pos250!=null?c.pos250*100:50;
+    const col = p<=25?"var(--trap)":(p>=80?"var(--high)":"#3f6fa8");
+    const r20 = c.ret20==null?0:c.ret20;
+    const band = p>=80?"高位":(p<=25?"低位":"中位");
+    let adv;
+    if(p>=80) adv = "不追，等回中位";
+    else if(p<=25) adv = r20>0 ? "低位转强，可跟" : "低位未见底，等转正";
+    else adv = r20>0 ? "中位向上，跟方向" : "中位向下，不接";
+    const ac = p>=80?"#2a7de1":(p<=25?(r20>0?"#0f9d6b":"#d9661f"):(r20>0?"#0f9d6b":"#7a8494"));
+    return `<div class="cmd" onclick="openCommodity('${c.key}')" title="点开看对应个股与 ETF">
+      <span class="cn">${c.name}</span>
+      <div class="mbar"><i style="width:${p}%;background:${col}"></i><u style="left:50%"></u></div>
+      <span class="cp mono">${c.price??"—"}</span>
+      <span class="r mono" style="color:${cls(r20)}">${(r20*100).toFixed(1)}%</span>
+      <span class="cc"><b style="color:${ac};font-weight:500">${band}</b> ${p.toFixed(0)}% · 20日 ${(r20*100).toFixed(1)}% → ${adv}</span>
+    </div>`;
+  }).join("") || `<div class="empty">无数据</div>`;
+}
+
+function renderCons(){
+  const cs = (DATA.consensus||[]).filter(c=>c.eps_growth!=null)
+    .sort((a,b)=>b.eps_growth-a.eps_growth);
+  document.getElementById("cons").innerHTML = cs.map(c=>{
+    const g = c.eps_growth;
+    return `<div class="cons">
+      <span>${nl(c.name)}${c.distorted?' <span style="color:var(--warn)">⚠</span>':''}</span>
+      <span style="color:var(--tx3);font-size:11px">${c.org||"—"} 家</span>
+      <span class="g mono" style="color:${cls(g)}">${(g*100).toFixed(0)}%</span>
+    </div>`;
+  }).join("") || `<div class="empty">无覆盖</div>`;
+}
+
+const SCAN_PHC = {"回调中":"#2a7de1","早期":"#0f7d56","蓄势":"#3f7f6a","启动":"#0f7d56",
+                  "主升":"#c81e4a","过热":"#d9661f","退潮":"#7a8494","无信号":"#9aa3b2"};
+
+// 周扫描板块 → 场内 ETF：只列高置信度的宽基/行业代理；没有纯板块 ETF 就明确说没有。
+const SCAN_ETF = [
+  {k:["光模块","CPO","通信设备","通信线缆","通信服务","通信"], e:[["通信ETF","159994","行业ETF（5G通信）"]]},
+  {k:["半导体","芯片","集成电路","存储","先进封装","封装","电子化学品","半导体材料"], e:[["半导体ETF","512480","行业ETF（全指半导体）"],["芯片ETF","159995","行业ETF（国证芯片）"]]},
+  {k:["PCB","覆铜板","电子","元件","消费电子","光学光电子","其他电子","MLCC","被动元件","智能电视"], e:[["电子ETF","159997","行业ETF（中证电子）"]]},
+  {k:["机器人","执行器","减速器"], e:[["机器人ETF","159770","行业ETF（中证机器人）"]]},
+  {k:["锂","电池","储能","固态"], e:[["电池ETF","159175","行业ETF（中证电池）"],["锂电池ETF","159840","行业ETF（中证锂电池）"]]},
+  {k:["创新药","CRO"], e:[["创新药ETF","159992","行业ETF（中证创新药）"]]},
+  {k:["医药","生物制品"], e:[["医药ETF","512010","行业ETF（沪深300医药）"]]},
+  {k:["医疗"], e:[["医疗ETF","512170","行业ETF（中证医疗）"]]},
+  {k:["军工","船舶","航天","航空","兵装","空间站"], e:[["军工ETF","512660","行业ETF（中证军工）"]]},
+  {k:["低空","通用航空"], e:[["通用航空ETF","159378","行业ETF（国证通航）"]]},
+  {k:["电力设备","电网","特高压"], e:[["电网ETF","561380","行业ETF（恒生A股电网）"]]},
+  {k:["电力","核电","抽水蓄能","公用事业"], e:[["电力ETF","159146","行业ETF（全指电力）"]]},
+  {k:["稀土","永磁"], e:[["稀土ETF","159713","行业ETF（中证稀土）"]]},
+  {k:["光伏","硅料","硅片","逆变器"], e:[["光伏ETF","515790","行业ETF（中证光伏）"]]},
+  {k:["云计算","算力","数据中心","液冷","IT服务","软件开发"], e:[["云计算ETF","159890","行业ETF（云计算与大数据）"]]},
+  {k:["煤炭","动力煤","焦煤","焦炭"], e:[["煤炭ETF","515220","行业ETF（中证煤炭）"]]},
+  {k:["石油","油气","炼油"], e:[["能源ETF","159930","行业ETF（中证能源）"],["化工ETF","516020","行业ETF（细分化工）"]]},
+  {k:["化工","树脂","化纤","化学","塑料","橡胶","纯碱"], e:[["化工ETF","516020","行业ETF（细分化工）"]]},
+  {k:["钢铁","普钢","特钢"], e:[["钢铁ETF","515210","行业ETF（中证钢铁）"]]},
+  {k:["建材","水泥","玻璃","装修","建筑"], e:[["建材ETF","159745","行业ETF（全指建筑材料）"]]},
+  {k:["黄金","贵金属"], e:[["黄金ETF","518880","商品ETF（黄金现货）"],["有色金属ETF","512400","行业ETF（中证有色）"]]},
+  {k:["有色","铜","铝","锌","铅","镍","锡"], e:[["有色金属ETF","512400","行业ETF（中证有色）"]]},
+  {k:["银行"], e:[["银行ETF","512800","行业ETF（中证银行）"]]},
+  {k:["证券"], e:[["证券ETF","512880","行业ETF（中证证券）"]]},
+  {k:["保险","多元金融"], e:[["非银ETF","512070","行业ETF（沪深300非银）"]]},
+  {k:["房地产","地产"], e:[["房地产ETF","512200","行业ETF（中证全指房地产）"]]},
+  {k:["食品","饮料","调味品","白酒","酒"], e:[["食品饮料ETF","515170","行业ETF（细分食品饮料）"],["酒ETF","512690","行业ETF（中证酒）"]]},
+  {k:["农业","种业","种子","种植","养殖","水产","饲料"], e:[["农业ETF","159825","行业ETF（中证农业）"],["养殖ETF","159865","行业ETF（中证畜牧养殖）"]]},
+  {k:["传媒","影视","游戏","广告","出版","AI语料","知识产权"], e:[["传媒ETF","512980","行业ETF（中证传媒）"]]},
+  {k:["计算机","软件","空间计算","数据要素"], e:[["计算机ETF","512720","行业ETF（中证计算机）"]]},
+  {k:["新能源车","汽车"], e:[["新能源车ETF","515030","行业ETF（中证新能源车）"]]},
+  {k:["新能源"], e:[["新能源ETF","516160","行业ETF（中证新能源）"]]}
+];
+
+function scanEtf(x){
+  const name=(x&&x.name)||"";
+  for(const g of SCAN_ETF){
+    if(g.k.some(k=>name.includes(k))) return g.e;
+  }
+  return [];
+}
+
+let scanLoading = false, scanWait = [], scanAllWasOpen = false;
+
+function scanById(id){
+  const top = (window.SCAN_TOP||{}).items||[];
+  let x = top.find(y=>y.id===id || y.code===id);
+  if(!x && window.SCAN_DATA) x = (window.SCAN_DATA.items||[]).find(y=>y.id===id || y.code===id);
+  return x;
+}
+
+function renderScan(){
+  const el = document.getElementById("scanTop"), cnt = document.getElementById("scanCnt");
+  if(!el) return;
+  const d = window.SCAN_TOP;
+  if(!d || !(d.items||[]).length){
+    cnt.textContent = "待扫描";
+    el.innerHTML = `<div class="empty">还没有周扫描数据，先跑 tools/week_scan.py</div>`;
+    return;
+  }
+  const sm = d.summary||{};
+  cnt.textContent = `${sm.valid||d.items.length} / ${sm.boards_total||"—"} 板块`;
+  const ids = [];
+  const ind = (d.top_new_industry||[]).slice(0,5);
+  const con = (d.top_new_concept||[]).slice(0,5);
+  for(let i=0;i<5;i++){
+    if(ind[i]) ids.push(ind[i]);
+    if(con[i]) ids.push(con[i]);
+  }
+  (d.top_new||[]).forEach(id=>{ if(ids.length<10 && !ids.includes(id)) ids.push(id); });
+  const rows = ids.map(scanById).filter(Boolean).slice(0,10);
+  el.innerHTML = rows.map(x=>{
+    const c = SCAN_PHC[x.phase]||"#7a8494";
+    const tip = `${x.name} · ${x.kind}板块&#10;阶段：${x.phase} —— ${x.why||""}&#10;60周超额 ${(x.rel60*100).toFixed(0)}%、20周动量 ${(x.rel20*100).toFixed(0)}%、位置 ${(x.pos*100).toFixed(0)}%&#10;分数 ${x.score} · ${x.in_radar?"已在核心雷达":"未纳入核心雷达，周扫描候选"}`;
+    return `<div class="th" onclick="openScan('${x.id}')" style="cursor:pointer" title="${tip}">
+      <span class="ph" style="color:${c};background:color-mix(in srgb,${c} 12%,transparent)">${x.phase}</span>
+      <span class="tn">${x.name}<span class="sg" style="color:var(--tx3);border-color:var(--tx3)">${x.kind}</span></span>
+      <span class="tv mono" style="color:${x.rel60>0?'var(--up)':'var(--down)'}">${(x.rel60*100).toFixed(0)}%</span>
+    </div>`;
+  }).join("") || `<div class="empty">本周没有新的量价候选</div>`;
+}
+
+function ensureScan(cb){
+  if(window.SCAN_DATA){ cb(); return; }
+  if(scanLoading){ scanWait.push(cb); return; }
+  scanLoading = true; scanWait = [cb];
+  const s = document.createElement("script");
+  s.src = "scan_data.js?t=" + Date.now();
+  s.onload = ()=>{
+    scanLoading = false;
+    const q = scanWait; scanWait = [];
+    s.remove();
+    q.forEach(f=>{ try{ f(); }catch(e){} });
+  };
+  s.onerror = ()=>{
+    scanLoading = false; scanWait = [];
+    document.getElementById("sheet").innerHTML = `<div style="padding:40px;color:#c81e4a;font-size:13px">周扫描数据加载失败，请先运行 tools/week_scan.py</div>`;
+    document.getElementById("modal").classList.add("on");
+    s.remove();
+  };
+  document.head.appendChild(s);
+}
+
+function openScan(id){
+  const x = scanById(id);
+  if(!x){ ensureScan(()=>openScan(id)); return; }
+  const c = SCAN_PHC[x.phase]||"#7a8494";
+  const stocks = x.stocks||[];
+  let h = `<div class="x" onclick="closeDetail()">×</div>`;
+  if(scanAllWasOpen) h += `<div style="margin-bottom:8px"><span style="cursor:pointer;color:#2a7de1;font-size:12px" onclick="openScanAll()">← 返回全市场扫描</span></div>`;
+  h += `<h2>${x.name} <span class="tag">${x.kind}板块</span>
+        <span class="vtag" style="color:${c}">${x.phase}</span>
+        <span class="vtag" style="color:#7a8494">${x.score} 分</span>
+        ${x.in_radar?`<span class="vtag" style="color:#1d4ed8">已在核心雷达</span>`:`<span class="vtag" style="color:#c81e4a">未纳入核心雷达</span>`}</h2>`;
+  h += `<div class="sub">板块 ${x.code} · 数据截至 ${x.date} · 52 周区间 ${x.lo52}–${x.hi52} · 60 周超额 ${(x.rel60*100).toFixed(0)}%、20 周动量 ${(x.rel20*100).toFixed(0)}%、位置 ${(x.pos*100).toFixed(0)}%</div>`;
+  h += `<div class="vbox" style="border-left-color:${c}"><b>${x.phase}</b> —— ${x.why||""}</div>`;
+  h += `<div class="kpis">
+    <div class="kpi"><div class="k">60 周超额（vs 沪深300）</div><div class="v mono" style="color:${x.rel60>0?'var(--up)':'var(--down)'}">${(x.rel60*100).toFixed(0)}%</div><div class="n">相对强度，>10% 说明资金在系统性偏配</div></div>
+    <div class="kpi"><div class="k">20 周动量</div><div class="v mono" style="color:${x.rel20>0?'var(--up)':'var(--down)'}">${(x.rel20*100).toFixed(0)}%</div><div class="n">加速度 ${(x.acc*100).toFixed(0)}%</div></div>
+    <div class="kpi"><div class="k">52 周位置</div><div class="v mono">${(x.pos*100).toFixed(0)}%</div><div class="n">≤45% 才算“还没被大众发现”</div></div>
+    <div class="kpi"><div class="k">资金扩散</div><div class="v mono">${x.amt_ratio==null?"—":x.amt_ratio}</div><div class="n">近 4 周成交额 / 前 12 周，>1.5 有新钱进场</div></div>
+  </div>`;
+  if(x.in_radar && x.radar_key){
+    h += `<div class="mech"><b>它在核心雷达里</b> —— 对应「${x.radar_name||x.radar_key}」，点这里看产业链、新闻 S 级和 ETF：<span class="lk" onclick="openTheme('${x.radar_key}')">打开赛道明细 →</span></div>`;
+  }else{
+    h += `<div class="mech" style="border-left:3px solid #c81e4a;padding-left:10px"><b>周扫描候选，不是买入信号</b> —— 这里只做了量价初筛（阶段、超额、动量、位置、资金扩散），还没有做新闻 S3/S4 验证。先看它有没有订单/涨价/政策的事实级信号，再决定要不要纳入核心雷达。</div>`;
+  }
+  h += `<div class="mech"><b>代表个股（按市值，不是按涨幅）</b></div>`;
+  if(stocks.length){
+    h += `<table class="histt"><thead><tr><th style="width:78px">代码</th><th>名称</th><th style="width:72px">市值</th><th style="width:62px">涨幅</th></tr></thead><tbody>`;
+    stocks.forEach(s=>{
+      const known = (DATA.stocks||[]).some(y=>y.code===s.code);
+      const cap = s.cap ? (s.cap/1e8).toFixed(0)+"亿" : "—";
+      const pct = s.pct==null?"—":(s.pct>0?"+":"")+s.pct.toFixed(2)+"%";
+      const click = known ? `onclick="event.stopPropagation();openDetail('${s.code}')"` : `onclick="event.stopPropagation();window.open(quoteUrl('${s.code}'),'_blank')"`;
+      h += `<tr style="cursor:pointer" ${click}><td class="mono">${s.code}</td><td><b>${s.name}</b>${known?' <span class="tag">池内</span>':''}</td><td class="mono">${cap}</td><td class="mono" style="color:${s.pct>0?'var(--up)':(s.pct<0?'var(--down)':'var(--tx2)')}">${pct}</td></tr>`;
+    });
+    h += `</tbody></table>`;
+  }else{
+    h += `<div class="empty">这个板块的成分股没有展开（周扫描只对重点候选拉取成分股）。可以先看板块指数，或告诉我板块名，我再补个股。</div>`;
+  }
+  const etfs = scanEtf(x);
+  h += `<div class="mech"><b>ETF 对照</b> —— 按板块名匹配高置信度场内 ETF；行业 ETF 只是板块暴露，不是纯板块指数。`;
+  if(etfs.length){
+    h += `<div style="margin-top:6px">` + etfs.slice(0,2).map(e=>{
+      const qu=quoteUrl(e[1]);
+      return `<div class="etfrow"${qu?` onclick="window.open('${qu}','_blank')"`:``} style="${qu?"cursor:pointer":""}"><b class="${qu?"lk":""}">${e[0]}</b><span class="ec mono">${e[1]}</span><span class="tag">${e[2]}</span></div>`;
+    }).join("") + `</div>`;
+  }else{
+    h += `<div class="noneetf">没有匹配到纯「${x.name}」ETF；不硬猜代码。要场内工具，可以按板块名人工补 ETF/LOF。</div>`;
+  }
+  h += `</div>`;
+  h += `<div class="sub" style="margin:14px 0 0">周扫描口径与核心雷达一致：60 周超额 + 20 周动量 + 52 周位置 + 资金扩散。行业板块按东财行业分类，概念板块为东财概念；两者会重叠，重叠时以行业板块为准。不构成投资建议。</div>`;
+  document.getElementById("sheet").innerHTML = h;
+  document.getElementById("modal").classList.add("on");
+}
+
+function openScanAll(){
+  scanAllWasOpen = true;
+  ensureScan(()=>{
+    const d = window.SCAN_DATA;
+    if(!d || !(d.items||[]).length) return;
+    const sm = d.summary||{};
+    let h = `<div class="x" onclick="closeDetail()">×</div>`;
+    h += `<h2>全市场板块周扫描 <span class="tag">${sm.valid} 有效 / ${sm.boards_total} 板块</span></h2>`;
+    h += `<div class="sub">东财全部行业+概念，按同一套 60/20 周口径打分。这里看全量；核心雷达只保留人工确认过的 16 条。新闻 S3/S4 验证仍在 theme.py。</div>`;
+    h += `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px">
+      <select id="scanKind" onchange="scanSetFilter('kind',this.value)" style="padding:5px 8px;border:1px solid #d5dce9;border-radius:6px;font-size:12px">
+        <option value="全部">全部类型</option><option value="行业">行业</option><option value="概念">概念</option></select>
+      <select id="scanPhase" onchange="scanSetFilter('phase',this.value)" style="padding:5px 8px;border:1px solid #d5dce9;border-radius:6px;font-size:12px">
+        <option value="全部">全部阶段</option><option>早期</option><option>蓄势</option><option>启动</option><option>回调中</option><option>主升</option><option>过热</option><option>退潮</option><option>无信号</option></select>
+      <input id="scanq" type="search" placeholder="板块名 / 代码" oninput="scanSetFilter('q',this.value)" style="flex:1;min-width:150px;padding:5px 8px;border:1px solid #d5dce9;border-radius:6px;font-size:12px">
+      <span id="scanAllCnt" style="color:var(--tx3);font-size:11px"></span>
+    </div>`;
+    h += `<div style="max-height:62vh;overflow:auto"><table class="histt" style="table-layout:auto"><thead><tr>
+      <th style="white-space:nowrap">板块</th><th style="width:42px">类型</th><th style="width:56px">阶段</th>
+      <th style="width:52px">60周</th><th style="width:52px">20周</th><th style="width:44px">位置</th><th style="width:44px">分</th><th style="white-space:nowrap">代表股</th>
+      </tr></thead><tbody id="scanAllBody"></tbody></table></div>`;
+    document.getElementById("sheet").innerHTML = h;
+    document.getElementById("modal").classList.add("on");
+    window.__scanState = window.__scanState || {kind:"全部", phase:"全部", q:""};
+    document.getElementById("scanKind").value = window.__scanState.kind;
+    document.getElementById("scanPhase").value = window.__scanState.phase;
+    document.getElementById("scanq").value = window.__scanState.q;
+    renderScanAllTable();
+  });
+}
+
+function scanSetFilter(k,v){
+  window.__scanState = window.__scanState || {kind:"全部", phase:"全部", q:""};
+  window.__scanState[k] = v;
+  renderScanAllTable();
+}
+
+function renderScanAllTable(){
+  const d = window.SCAN_DATA; if(!d) return;
+  const st = window.__scanState || {kind:"全部", phase:"全部", q:""};
+  let list = (d.items||[]).filter(x=>{
+    if(st.kind!=="全部" && x.kind!==st.kind) return false;
+    if(st.phase!=="全部" && x.phase!==st.phase) return false;
+    if(st.q && !x.name.includes(st.q) && !x.code.includes(st.q)) return false;
+    return true;
+  });
+  list.sort((a,b)=>b.score-a.score || (b.rel60||0)-(a.rel60||0));
+  const cnt = document.getElementById("scanAllCnt");
+  if(cnt) cnt.textContent = `${list.length} / ${(d.items||[]).length} 个板块`;
+  const body = document.getElementById("scanAllBody");
+  if(!body) return;
+  body.innerHTML = list.map(x=>{
+    const c = SCAN_PHC[x.phase]||"#7a8494";
+    return `<tr style="cursor:pointer" onclick="openScan('${x.id}')">
+      <td><b>${x.name}</b><div class="mono" style="color:var(--tx3);font-size:9.5px">${x.code}</div></td>
+      <td style="color:var(--tx3)">${x.kind}</td><td><span style="color:${c};font-size:11px">${x.phase}</span></td>
+      <td class="mono" style="color:${x.rel60>0?'var(--up)':'var(--down)'}">${(x.rel60*100).toFixed(0)}%</td>
+      <td class="mono" style="color:${x.rel20>0?'var(--up)':'var(--down)'}">${(x.rel20*100).toFixed(0)}%</td>
+      <td class="mono">${(x.pos*100).toFixed(0)}%</td><td class="mono">${x.score}</td>
+      <td style="color:var(--tx2)">${(x.stocks||[]).slice(0,3).map(s=>s.name).join("、")||"—"}</td></tr>`;
+  }).join("") || `<tr><td colspan="8"><div class="empty">无匹配板块</div></td></tr>`;
+}
+
+function renderThemes(){
+  const ts = (DATA.themes||[]);
+  const el = document.getElementById("themes");
+  const cnt = document.getElementById("thCnt");
+  if(!el) return;
+  cnt.textContent = `${ts.length} 条产业主线`;
+  const PHC = {"回调中":"#2a7de1","早期":"#0f7d56","蓄势":"#3f7f6a","启动":"#0f7d56",
+               "主升":"#c81e4a","过热":"#d9661f","退潮":"#7a8494","无信号":"#9aa3b2"};
+  const ACTC = {"蓝":"#1d4ed8","绿":"#0f7d56","黄":"#a67c00","红":"#c81e4a","灰":"#7a8494","白":"#9aa3b2"};
+  const SGC = {4:"#c81e4a", 3:"#d9661f", 2:"#a67c00", 1:"#9aa3b2", 0:"#c3cad6", "-1":"#7a8494"};
+  el.innerHTML = ts.map(t=>{
+    const c = PHC[t.phase]||"#7a8494";
+    const ac = ACTC[(t.action||"白")[0]] || "#7a8494";
+    const r = t.rel60>0 ? "var(--up)" : "var(--down)";
+    const nw = t.news||{};
+    const sg = nw.sig||0;
+    const tip = `结论：${t.action} —— ${t.action_why}`
+      + `&#10;阶段：${t.phase} —— ${t.why}`
+      + `&#10;新闻：${nw.label||"无"}${nw.cred?`（可信度 ${nw.cred}）`:""} —— ${nw.what||"无"}`
+      + `&#10;传导：${(t.chain||[]).join(" → ")}，本赛道在第 ${(t.here||0)+1} 环；${t.lead_text||""}`
+      + `&#10;资金：近4周成交额/前12周 = ${t.amt_ratio==null?"—":t.amt_ratio}`
+      + `&#10;本质变量：${t.ess}&#10;代表：${(t.rep||[]).join("、")}&#10;盯这些词：${(t.watch||[]).join("、")}`;
+    return `<div class="th${t.alert?" al":""}" onclick="openTheme('${t.key}')" style="cursor:pointer" title="${tip}">
+      <span class="ph" style="color:${ac};background:color-mix(in srgb,${ac} 12%,transparent)">${(t.action||"").split("·")[1]||"无"}</span>
+      <span class="tn">${t.alert?"⚡":""}${t.name}${sg>=3?`<span class="sg" style="color:${SGC[sg]}">${nw.label.slice(0,2)}</span>`:""}${sg===2?`<span class="sg" style="color:${SGC[2]}">S2</span>`:""}${nw.first?`<span class="sg" style="color:#c81e4a">首现</span>`:""}</span>
+      <span class="tv mono" style="color:${r}">${(t.rel60*100).toFixed(0)}%</span>
+    </div>`;
+  }).join("") || `<div class="empty">还没有赛道数据，先跑 tools/theme.py</div>`;
+}
+
+function render(){
+  renderOv(); renderSeg(); renderRows(); renderCmd(); renderCons(); renderThemes(); renderChainRank(); renderScan();
+  document.getElementById("mode").textContent = DATA.mode==="pre" ? "盘前" : (DATA.mode==="intra" ? "盘中" : "收盘");
+  document.getElementById("ts").textContent = DATA.ts;
+  document.getElementById("low").textContent = DATA.low_share!=null ? (DATA.low_share*100).toFixed(0)+"%" : "—";
+}
+
+let cd = 30;
+function loadData(){
+  const s = document.createElement("script");
+  s.src = "dashboard_data.js?t=" + Date.now();
+  s.onload = ()=>{ DATA = window.DASH_DATA; render(); cd = 30; s.remove(); };
+  s.onerror = ()=>{ document.getElementById("tick").textContent="离线"; s.remove(); };
+  document.head.appendChild(s);
+}
+setInterval(()=>{ cd--; document.getElementById("tick").textContent = cd>0?cd:"…"; if(cd<=0) loadData(); },1000);
+document.getElementById("q").oninput = e=>{ keyword = e.target.value.trim(); renderRows(); };
+loadData();
+</script>
+</body>
+</html>

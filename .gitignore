@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime caches
+data/_*/
+data/kline/
+data/commodity/
+data/boards/
+data/*.log
+*.log
+
+# Local browser profiles / screenshots
+dashboard/*.png
+*.png
+*.jpg
+*.jpeg
+
+# OS
+.DS_Store
+Thumbs.db
