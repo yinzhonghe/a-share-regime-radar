@@ -440,7 +440,11 @@ def collect(mode="close"):
     used = sorted(A.COMMODITIES.keys())
     cmds = {}
     for k in used:
-        m = A.commodity_metrics(k)
+        try:
+            m = A.commodity_metrics(k)
+        except Exception as e:
+            print("[commodity] 跳过", k, e)
+            m = None
         if m:
             cmds[k] = m
 
@@ -772,6 +776,9 @@ def write_report(data, mode):
     th = data.get("themes") or []
     if th:
         L.append("## 七、赛道雷达（产业爆发期）")
+        stale = [t for t in th if t.get("stale")]
+        if stale:
+            L.append(f"> 数据说明：{len(stale)} 条赛道因东财板块周线取数失败，沿用上一交易日快照（{', '.join(t['name'] for t in stale[:5])}{' 等' if len(stale) > 5 else ''}）。")
         by = {}
         for t in th:
             by.setdefault(t["phase"], []).append(t)

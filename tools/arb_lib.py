@@ -9,10 +9,15 @@
 import json
 import math
 import os
+import re
 import time
 import urllib.request
+from datetime import datetime
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+TENCENT_HEADERS = {"User-Agent": UA["User-Agent"], "Referer": "https://gu.qq.com/"}
+SINA_HEADERS = {"User-Agent": UA["User-Agent"], "Referer": "https://finance.sina.com.cn/"}
+_EM_KLINE_DOWN = 0.0
 BASE = os.environ.get("ARB_BASE") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(BASE, "data", "kline")
 CMDT_CACHE = os.path.join(BASE, "data", "commodity")
@@ -54,11 +59,12 @@ def secid(code):
     return "1." + code
 
 
-def _get(url, retry=3, timeout=25):
+def _get(url, retry=3, timeout=25, headers=None):
     last = None
+    hdr = headers or UA
     for i in range(retry):
         try:
-            req = urllib.request.Request(url, headers=UA)
+            req = urllib.request.Request(url, headers=hdr)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8", "ignore"))
         except Exception as e:
@@ -81,6 +87,222 @@ def _parse_klines(lines):
     return rows
 
 
+def _tencent_sym(code):
+    code = str(code).strip()
+    return ("sh" if code.startswith(("6", "68", "5", "9")) else "sz") + code
+
+
+def _tencent_rows(code, klt=102, fqt=1, count=320):
+    """腾讯行情备用源：A 股/指数周线，东财 push2his 断连时使用。"""
+    if klt not in (101, 102):
+        return None
+    sym = _tencent_sym(code)
+    period = "day" if klt == 101 else "week"
+    url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
+           f"param={sym},{period},,,{count},qfq")
+    try:
+        d = _get(url, retry=2, timeout=20, headers=TENCENT_HEADERS)
+        node = (d.get("data") or {}).get(sym) or {}
+        arr = node.get("qfq" + period) or node.get(period) or []
+    except Exception:
+        return None
+    if not arr:
+        return None
+    rows, prev = [], None
+    for p in arr:
+        try:
+            close = float(p[2])
+            if close <= 0:
+                continue
+            vol = float(p[5]) if len(p) > 5 else 0.0
+            rows.append({
+                "date": p[0], "open": float(p[1]), "close": close,
+                "high": float(p[3]), "low": float(p[4]),
+                "vol": vol, "amt": float(p[6]) if len(p) > 6 else round(vol * close, 2),
+                "amp": round((float(p[3]) - float(p[4])) / prev * 100, 2) if prev else 0.0,
+                "pct": round((close / prev - 1) * 100, 2) if prev else 0.0,
+            })
+            prev = close
+        except Exception:
+            continue
+    return rows or None
+
+
+def _tencent_sid_rows(sid, klt=102, count=320):
+    """指数/ETF secid 备用源；BK 板块没有腾讯对应代码，仍返回 None。"""
+    sid = str(sid)
+    if "." not in sid:
+        return None
+    mk, code = sid.split(".", 1)
+    if mk == "1":
+        sym = "sh" + code
+    elif mk == "0":
+        sym = "sz" + code
+    else:
+        return None
+    period = "day" if klt == 101 else "week"
+    url = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?"
+           f"param={sym},{period},,,{count},qfq")
+    try:
+        d = _get(url, retry=2, timeout=20, headers=TENCENT_HEADERS)
+        node = (d.get("data") or {}).get(sym) or {}
+        arr = node.get("qfq" + period) or node.get(period) or []
+    except Exception:
+        return None
+    if not arr:
+        return None
+    rows, prev = [], None
+    for p in arr:
+        try:
+            close = float(p[2])
+            if close <= 0:
+                continue
+            vol = float(p[5]) if len(p) > 5 else 0.0
+            rows.append({
+                "date": p[0], "open": float(p[1]), "close": close,
+                "high": float(p[3]), "low": float(p[4]),
+                "vol": vol, "amt": float(p[6]) if len(p) > 6 else round(vol * close, 2),
+                "amp": round((float(p[3]) - float(p[4])) / prev * 100, 2) if prev else 0.0,
+                "pct": round((close / prev - 1) * 100, 2) if prev else 0.0,
+            })
+            prev = close
+        except Exception:
+            continue
+    return rows or None
+
+
+def _sina_symbol(key):
+    return str(key).upper() + "0"
+
+
+def _sina_fut_rows(key, klt=102, beg="20200101"):
+    """新浪商品主力连续日线，按周聚合；东财商品接口断连时使用。"""
+    sym = _sina_symbol(key)
+    url = ("https://stock2.finance.sina.com.cn/futures/api/jsonp.php/"
+           f"var%20_{sym}=/InnerFuturesNewService.getDailyKLine?symbol={sym}")
+    try:
+        req = urllib.request.Request(url, headers=SINA_HEADERS)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read().decode("utf-8", "ignore")
+        m = re.search(r"=\((\[.*\])\)", raw, re.S)
+        arr = json.loads(m.group(1)) if m else []
+    except Exception:
+        return None
+    d0 = f"{beg[:4]}-{beg[4:6]}-{beg[6:]}" if len(beg) >= 8 else ""
+    rows = []
+    for x in arr:
+        try:
+            dt = x.get("d") or ""
+            if d0 and dt < d0:
+                continue
+            close = float(x.get("c") or 0)
+            if close <= 0:
+                continue
+            rows.append({
+                "date": dt, "open": float(x.get("o") or close),
+                "close": close, "high": float(x.get("h") or close),
+                "low": float(x.get("l") or close), "vol": float(x.get("v") or 0),
+                "amt": round(float(x.get("v") or 0) * close, 2), "amp": 0.0, "pct": 0.0,
+            })
+        except Exception:
+            continue
+    if not rows:
+        return None
+    if klt == 101:
+        return rows
+    weekly = {}
+    for r in rows:
+        try:
+            y, w, _ = datetime.strptime(r["date"], "%Y-%m-%d").isocalendar()
+        except Exception:
+            continue
+        k = (y, w)
+        if k not in weekly:
+            weekly[k] = {"date": r["date"], "open": r["open"], "close": r["close"],
+                         "high": r["high"], "low": r["low"], "vol": r["vol"], "amt": r["amt"]}
+        else:
+            x = weekly[k]
+            x["date"] = r["date"]
+            x["close"] = r["close"]
+            x["high"] = max(x["high"], r["high"])
+            x["low"] = min(x["low"], r["low"])
+            x["vol"] += r["vol"]
+            x["amt"] += r["amt"]
+    out, prev = [], None
+    for r in sorted(weekly.values(), key=lambda x: x["date"]):
+        r["amp"] = round((r["high"] - r["low"]) / prev * 100, 2) if prev else 0.0
+        r["pct"] = round((r["close"] / prev - 1) * 100, 2) if prev else 0.0
+        prev = r["close"]
+        out.append(r)
+    return out or None
+
+
+def _sina_stock_rows(code, klt=102, beg="20170101", count=1023):
+    """新浪 A 股日线，按周聚合；腾讯限流时兜底。"""
+    sym = _tencent_sym(code)
+    url = ("https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+           f"CN_MarketData.getKLineData?symbol={sym}&scale=240&ma=no&datalen={count}")
+    try:
+        req = urllib.request.Request(url, headers=SINA_HEADERS)
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read().decode("utf-8", "ignore")
+        arr = json.loads(raw)
+    except Exception:
+        return None
+    d0 = f"{beg[:4]}-{beg[4:6]}-{beg[6:]}" if len(beg) >= 8 else ""
+    rows = []
+    for x in arr:
+        try:
+            dt = x.get("day") or ""
+            if d0 and dt < d0:
+                continue
+            close = float(x.get("close") or 0)
+            if close <= 0:
+                continue
+            rows.append({
+                "date": dt, "open": float(x.get("open") or close),
+                "close": close, "high": float(x.get("high") or close),
+                "low": float(x.get("low") or close), "vol": float(x.get("volume") or 0),
+                "amt": round(float(x.get("volume") or 0) * close, 2), "amp": 0.0, "pct": 0.0,
+            })
+        except Exception:
+            continue
+    if not rows:
+        return None
+    if klt == 101:
+        return rows
+    weekly = {}
+    for r in rows:
+        try:
+            y, w, _ = datetime.strptime(r["date"], "%Y-%m-%d").isocalendar()
+        except Exception:
+            continue
+        k = (y, w)
+        if k not in weekly:
+            weekly[k] = {"date": r["date"], "open": r["open"], "close": r["close"],
+                         "high": r["high"], "low": r["low"], "vol": r["vol"], "amt": r["amt"]}
+        else:
+            x = weekly[k]
+            x["date"] = r["date"]
+            x["close"] = r["close"]
+            x["high"] = max(x["high"], r["high"])
+            x["low"] = min(x["low"], r["low"])
+            x["vol"] += r["vol"]
+            x["amt"] += r["amt"]
+    out, prev = [], None
+    for r in sorted(weekly.values(), key=lambda x: x["date"]):
+        r["amp"] = round((r["high"] - r["low"]) / prev * 100, 2) if prev else 0.0
+        r["pct"] = round((r["close"] / prev - 1) * 100, 2) if prev else 0.0
+        prev = r["close"]
+        out.append(r)
+    return out or None
+
+
+def _write_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+
+
 def get_kline(code, klt=102, fqt=1, use_cache=True, beg="20170101", ttl=3600 * 12):
     """klt: 101=日 102=周 103=月; fqt: 1=前复权 0=不复权
     beg 默认限制在 2017 年后：更早的前复权价格会被压缩到 0.0x 元，产生精度失真跳变
@@ -94,13 +316,29 @@ def get_kline(code, klt=102, fqt=1, use_cache=True, beg="20170101", ttl=3600 * 1
            f"secid={secid(code)}&fields1=f1,f2,f3,f4,f5,f6"
            f"&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"
            f"&klt={klt}&fqt={fqt}&beg={beg}&end=20500101")
-    d = _get(url)
-    data = d.get("data")
-    if not data or not data.get("klines"):
+    last = None
+    rows, name = [], code
+    global _EM_KLINE_DOWN
+    if time.time() >= _EM_KLINE_DOWN:
+        try:
+            d = _get(url)
+            data = d.get("data")
+            if not data or not data.get("klines"):
+                raise ValueError("EastMoney empty kline")
+            rows, name = _parse_klines(data["klines"]), data.get("name") or code
+        except Exception as e:
+            last = e
+            _EM_KLINE_DOWN = time.time() + 1800
+    if not rows:
+        rows = _tencent_rows(code, klt, fqt, 500 if klt == 101 else 320)
+    if not rows:
+        rows = _sina_stock_rows(code, klt, beg, 1023)
+    if not rows:
+        if last:
+            raise last
         return None
-    out = {"code": code, "name": data.get("name"), "rows": _parse_klines(data["klines"])}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False)
+    out = {"code": code, "name": name, "rows": rows}
+    _write_json(path, out)
     return out
 
 
@@ -117,14 +355,28 @@ def commodity_kline(key, klt=101, beg="20200101", ttl=3600 * 6):
     url = ("https://push2his.eastmoney.com/api/qt/stock/kline/get?"
            f"secid={sid}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59"
            f"&klt={klt}&fqt=0&beg={beg}&end=20500101")
-    d = _get(url)
-    data = d.get("data")
-    if not data or not data.get("klines"):
+    last = None
+    rows = []
+    global _EM_KLINE_DOWN
+    if time.time() >= _EM_KLINE_DOWN:
+        try:
+            d = _get(url)
+            data = d.get("data")
+            if not data or not data.get("klines"):
+                raise ValueError("EastMoney empty commodity kline")
+            rows = _parse_klines(data["klines"])
+        except Exception as e:
+            last = e
+            _EM_KLINE_DOWN = time.time() + 1800
+    if not rows:
+        rows = _sina_fut_rows(key, klt, beg)
+    if not rows:
+        if last:
+            raise last
         return None
     out = {"key": key, "name": name, "secid": sid, "unit": unit,
-           "rows": _parse_klines(data["klines"])}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False)
+           "rows": rows}
+    _write_json(path, out)
     return out
 
 
@@ -137,16 +389,29 @@ def get_kline_sid(sid, klt=102, beg="20170101", ttl=3600 * 12):
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     url = ("https://push2his.eastmoney.com/api/qt/stock/kline/get?"
-           f"secid={sid}&fields1=f1,f2,f3,f4,f5,f6"
-           "&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"
+           f"secid={sid}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59"
            f"&klt={klt}&fqt=0&beg={beg}&end=20500101")
-    d = _get(url)
-    data = d.get("data")
-    if not data or not data.get("klines"):
+    last = None
+    rows, name = [], sid
+    global _EM_KLINE_DOWN
+    if time.time() >= _EM_KLINE_DOWN:
+        try:
+            d = _get(url)
+            data = d.get("data")
+            if not data or not data.get("klines"):
+                raise ValueError("EastMoney empty kline")
+            rows, name = _parse_klines(data["klines"]), data.get("name") or sid
+        except Exception as e:
+            last = e
+            _EM_KLINE_DOWN = time.time() + 1800
+    if not rows:
+        rows = _tencent_sid_rows(sid, klt, 500 if klt == 101 else 320)
+    if not rows:
+        if last:
+            raise last
         return None
-    out = {"code": sid, "name": data.get("name"), "rows": _parse_klines(data["klines"])}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False)
+    out = {"code": sid, "name": name, "rows": rows}
+    _write_json(path, out)
     return out
 
 

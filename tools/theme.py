@@ -500,11 +500,17 @@ def main():
             print("news load fail", e)
 
     out = []
+    prev = {}
+    if os.path.exists(OUT):
+        try:
+            prev = {x.get("key"): x for x in (json.load(open(OUT, encoding="utf-8")).get("themes") or [])}
+        except Exception:
+            prev = {}
     for t in THEMES:
         try:
             s = theme_stats(t)
             if not s:
-                continue
+                raise RuntimeError("无有效板块周线")
             nw = news_of(t, nm, hist)
             s["news"] = nw
             act, why2 = judge(s, nw)
@@ -516,6 +522,15 @@ def main():
             out.append(s)
         except Exception as e:
             print("fail", t["k"], e)
+            old = prev.get(t["k"])
+            if old:
+                old = dict(old)
+                old["stale"] = True
+                old["stale_reason"] = str(e)[:120]
+                old["news"] = news_of(t, nm, hist)
+                old["alert"] = False
+                old["alert_why"] = "沿用上一交易日快照"
+                out.append(old)
 
     out.sort(key=lambda x: (0 if x["alert"] else 1, PH_ORDER.get(x["phase"], 9), -(x["news"]["sig"] or 0), -(x["rel60"] or 0)))
     data = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "themes": out,
